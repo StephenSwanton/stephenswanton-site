@@ -134,6 +134,103 @@
     more.querySelector("button").addEventListener("click", () => { page++; load(false); });
     window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); load(true); });
     syncUI(); restore(); load(true);
+    saveDialog(() => ({ mode, form }));
+  }
+
+  // "Get new listings like this": saves the current search and emails new matches.
+  const FREQ_TEXT = { asap: "as soon as a new listing matches", daily: "each morning when there is something new", weekly: "every Friday morning when there is something new" };
+  function summary(mode, form) {
+    const pick = (n) => { const el = form.querySelector(`[name=${n}]`); return el && el.value ? el.options[el.selectedIndex].text : ""; };
+    const parts = [pick("area") || "All of St. Croix", mode === "rent" ? "Long-term rentals" : pick("type") || "All property types"];
+    const min = pick("min"), max = pick("max");
+    if (min && max) parts.push(`${min} to ${max}`); else if (min) parts.push(`${min} and up`); else if (max) parts.push(`Up to ${max}`);
+    if (pick("beds")) parts.push(`${pick("beds")} beds`);
+    if (pick("baths")) parts.push(`${pick("baths")} baths`);
+    const q = form.querySelector("[name=q]").value.trim();
+    if (q) parts.push(`"${q}"`);
+    return parts.join(" · ");
+  }
+  function saveDialog(current) {
+    const dlg = document.getElementById("save-dlg"), open = document.getElementById("save-open");
+    if (!dlg || !open) return;
+    const f = document.getElementById("save-form"), err = document.getElementById("save-err");
+    const stepForm = f.querySelector(".step-form"), stepDone = f.querySelector(".step-done"), submit = f.querySelector("[type=submit]");
+    let opened = 0;
+    const store = { get() { try { return JSON.parse(localStorage.getItem("ss-contact") || "{}"); } catch { return {}; } }, set(v) { try { localStorage.setItem("ss-contact", JSON.stringify(v)); } catch {} } };
+    open.addEventListener("click", () => {
+      const { mode, form } = current();
+      document.getElementById("save-crit").textContent = summary(mode, form);
+      const saved = store.get();
+      for (const k of ["firstName", "lastName", "email", "phone"]) if (saved[k] && !f.elements[k].value) f.elements[k].value = saved[k];
+      stepForm.hidden = false; stepDone.hidden = true; err.hidden = true; opened = Date.now();
+      dlg.showModal();
+    });
+    dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { mode, form } = current();
+      const v = Object.fromEntries(new FormData(f));
+      const fail = (m) => { err.textContent = m; err.hidden = false; };
+      if (!v.firstName?.trim()) return fail("Please add your first name.");
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.email || "")) return fail("Please check your email address.");
+      if (!v.consent) return fail("Please check the box so Stephen can email you listing alerts.");
+      const criteria = { mode };
+      for (const [k, val] of new FormData(form)) if (val && k !== "sort") criteria[k] = val;
+      submit.disabled = true; submit.textContent = "Saving…"; err.hidden = true;
+      try {
+        const r = await fetch("/api/saved-search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create", ...v, consent: !!v.consent, criteria, elapsed: Date.now() - opened }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.error) throw new Error(j.error || "Something went wrong. Please try again.");
+        store.set({ firstName: v.firstName, lastName: v.lastName, email: v.email, phone: v.phone });
+        document.getElementById("save-when").textContent = FREQ_TEXT[v.freq] || FREQ_TEXT.asap;
+        stepForm.hidden = true; stepDone.hidden = false;
+      } catch (ex) { fail(ex.message); }
+      finally { submit.disabled = false; submit.textContent = "Save search"; }
+    });
+  }
+
+  // Manage page (/alerts?e=...&t=...), linked from every alert email.
+  async function manage() {
+    const root = document.getElementById("alerts");
+    const q = new URLSearchParams(location.search);
+    const e = q.get("e"), t = q.get("t");
+    const LABEL = { asap: "As soon as listed", daily: "Daily", weekly: "Weekly (Fridays)" };
+    if (!e || !t) { root.innerHTML = `<div class="empty">Open this page from the "Manage your searches" link in any listing alert email. Need help? Call or text Stephen at <a href="tel:+13402774771">(340) 277-4771</a>.</div>`; return; }
+    const call = async (body) => {
+      const r = await fetch("/api/saved-search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ e, t, ...body }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.error) throw new Error(j.error || "Something went wrong. Please try again.");
+      return j;
+    };
+    let notice = "";
+    const draw = (d) => {
+      const focus = q.get("stop") || q.get("freq");
+      root.innerHTML = `${notice ? `<div class="notice" role="status">${esc(notice)}</div>` : ""}
+        <p class="sub">Alerts for <b>${esc(d.email)}</b></p>
+        ${d.searches.length ? d.searches.map((s) => `<div class="alert-card${s.id === focus ? " focus" : ""}" data-id="${esc(s.id)}">
+          <div class="what"><div class="crit">${esc(s.summary)}</div><a href="${esc(s.link)}">See matching listings</a></div>
+          <label>How often<select data-act="freq">${Object.entries(LABEL).map(([k, v]) => `<option value="${k}"${k === s.freq ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+          <button class="btn btn-outline" type="button" data-act="stop">${s.id === q.get("stop") ? "Stop this alert" : "Stop"}</button>
+        </div>`).join("") : `<div class="empty">You have no active listing alerts. <a href="/listings">Start a new search</a> and tap "Get new listings like this" to set one up.</div>`}
+        ${d.searches.length > 1 ? `<p style="margin-top:18px"><button class="linkish" type="button" data-act="all">Stop all listing alerts</button></p>` : ""}
+        <p class="sub" style="margin-top:28px">Want a search changed in a way you can't do here? Call or text Stephen at <a href="tel:+13402774771">(340) 277-4771</a>.</p>`;
+      root.querySelectorAll("[data-act=freq]").forEach((sel) => sel.addEventListener("change", async () => {
+        const id = sel.closest(".alert-card").dataset.id;
+        try { notice = `Updated. You'll get this alert ${LABEL[sel.value].toLowerCase()}.`; draw(await call({ action: "update", id, freq: sel.value })); } catch (ex) { alertErr(ex); }
+      }));
+      root.querySelectorAll("[data-act=stop]").forEach((b) => b.addEventListener("click", async () => {
+        const id = b.closest(".alert-card").dataset.id;
+        try { notice = "That alert is stopped. You won't get emails for it anymore."; draw(await call({ action: "delete", id })); } catch (ex) { alertErr(ex); }
+      }));
+      const all = root.querySelector("[data-act=all]");
+      if (all) all.addEventListener("click", async () => { try { notice = "All listing alerts are stopped."; draw(await call({ action: "delete-all" })); } catch (ex) { alertErr(ex); } });
+      const f = root.querySelector(".alert-card.focus");
+      if (f) f.scrollIntoView({ block: "center" });
+    };
+    const alertErr = (ex) => { notice = ex.message; root.querySelector(".notice")?.remove(); root.insertAdjacentHTML("afterbegin", `<div class="notice err" role="alert">${esc(ex.message)}</div>`); };
+    try { draw(await call({ action: "list" })); }
+    catch (ex) { root.innerHTML = `<div class="empty">${esc(ex.message)}</div>`; }
   }
 
   // Detail page
@@ -190,5 +287,5 @@
     }
   }
 
-  window.SSListings = { featured, search, detail };
+  window.SSListings = { featured, search, detail, manage };
 })();

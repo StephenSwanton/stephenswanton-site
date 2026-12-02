@@ -61,13 +61,45 @@ pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | S
     <label>Bathrooms<select name="baths"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
     <label>Sort<select name="sort"><option value="newest">Newest</option><option value="price-desc">Price, high to low</option><option value="price-asc">Price, low to high</option></select></label>
   </form>
-  <div class="count" id="count"></div>
+  <div class="count-row"><div class="count" id="count"></div><button class="btn btn-primary save-btn" type="button" id="save-open"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Get new listings like this</button></div>
   <div class="lgrid" id="results"></div>
   <div class="more" id="more" hidden><button class="btn btn-outline" type="button">Show more</button></div>
   <div class="disclaimer" id="disclaimer"></div>
 </div></section>
-</main>''','Search Listings',JS+'<script>SSListings.featured(document.getElementById("featured"),25);SSListings.search();</script>')
+</main>
+<dialog class="save-dlg" id="save-dlg" aria-labelledby="save-title">
+  <form id="save-form" novalidate>
+    <button class="x" type="button" data-close aria-label="Close">&times;</button>
+    <div class="step-form">
+      <div class="eyebrow">Listing alerts</div>
+      <h2 id="save-title">Get new listings like this</h2>
+      <p class="crit" id="save-crit"></p>
+      <div class="row2"><label>First name<input name="firstName" autocomplete="given-name" required maxlength="40"></label><label>Last name<input name="lastName" autocomplete="family-name" maxlength="60"></label></div>
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <label><span>Phone <span class="opt">(optional)</span></span><input name="phone" type="tel" autocomplete="tel" maxlength="24"></label>
+      <fieldset><legend>How often?</legend>
+        <label class="radio"><input type="radio" name="freq" value="asap" checked><span><b>As soon as listed</b>Best when good properties go fast</span></label>
+        <label class="radio"><input type="radio" name="freq" value="daily"><span><b>Daily</b>One email at 7 AM when there is something new</span></label>
+        <label class="radio"><input type="radio" name="freq" value="weekly"><span><b>Weekly</b>One roundup on Friday mornings</span></label>
+      </fieldset>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" name="consent" required><span>Email me new St.&nbsp;Croix listings that match this search. I can change or stop these alerts anytime. <a href="/privacy" target="_blank">Privacy Policy</a></span></label>
+      <p class="err" id="save-err" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit">Save search</button>
+      <p class="fine">Up to 5 saved searches per email address. Your information goes only to Stephen.</p>
+    </div>
+    <div class="step-done" hidden>
+      <div class="eyebrow">Search saved</div>
+      <h2>You're all set</h2>
+      <p>Check your inbox for a confirmation with the newest listings that match. Stephen will email you <span id="save-when"></span>.</p>
+      <button class="btn btn-outline" type="button" data-close>Back to the search</button>
+    </div>
+  </form>
+</dialog>''','Search Listings',JS+'<script>SSListings.featured(document.getElementById("featured"),25);SSListings.search();</script>')
 pages['listing']=page('listing','St. Croix Listing | Stephen Swanton','St. Croix, USVI property details from the MLS, presented by Stephen Swanton, Coldwell Banker St. Croix Realty.','<main><section class="block"><div class="wrap" id="listing"><div class="gallery"><div class="main"></div></div></div></section></main>',None,JS+'<script>SSListings.detail();</script>',canon=False)
+pages['alerts']=page('alerts','Your Saved Searches | Stephen Swanton','Manage your St. Croix listing alerts from Stephen Swanton.','''
+<div class="page-head"><div class="wrap"><div class="eyebrow">Listing alerts</div><h1>Your saved searches</h1><p>Change how often you hear about new St.&nbsp;Croix listings, or stop an alert.</p></div></div>
+<main><section class="block"><div class="wrap" style="max-width:860px" id="alerts"><div class="empty">Loading your searches&hellip;</div></div></section></main>''',None,JS+'<script>SSListings.manage();</script>',index=False,canon=False)
 def formpage(slug,title,desc,eyebrow,h1,lead,fn,active):
     return page(slug,title,desc,f'''
 <div class="page-head"><div class="wrap"><div class="eyebrow">{eyebrow}</div><h1>{h1}</h1><p>{lead}</p></div></div>
