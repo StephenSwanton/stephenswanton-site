@@ -36,6 +36,14 @@ export async function upsertContact({ firstName, lastName, email, phone, tags = 
 }
 
 export const addNote = (contactId, text) => hl("POST", `/contacts/${contactId}/notes`, { body: text });
+// A follow-up task for Stephen on the contact, due at 9 AM St. Croix time on the next business day.
+export function addTask(contactId, title, body) {
+  const d = new Date(Date.now() - 4 * 3600e3);
+  d.setUTCDate(d.getUTCDate() + 1);
+  while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  const due = d.toISOString().slice(0, 10) + "T13:00:00Z";
+  return hl("POST", `/contacts/${contactId}/tasks`, { title, body, dueDate: due, completed: false });
+}
 export const addTags = (contactId, tags) => hl("POST", `/contacts/${contactId}/tags`, { tags });
 
 // True when the contact has opted out of email in HighLevel (DND), so alerts must stop.
