@@ -45,8 +45,8 @@ pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | S
 <div class="page-head"><div class="wrap"><div class="eyebrow">St. Croix MLS search</div><h1>St.&nbsp;Croix property for sale and rent</h1><p>Every St. Croix listing on the MLS, updated throughout the day. Stephen can show you any property here, whichever brokerage has it listed.</p></div></div>
 <main>
 <section class="block" id="featured-block" style="padding-bottom:28px"><div class="wrap">
-  <h2>Stephen's listings</h2><p class="sub">Properties Stephen currently represents on St.&nbsp;Croix.</p>
-  <div class="lgrid" id="featured"></div>
+  <h2>Stephen's listings</h2><p class="sub">Properties Stephen currently represents on St.&nbsp;Croix. Scroll sideways to see them all.</p>
+  <div class="lrow-wrap"><div class="lrow" id="featured"></div></div>
 </div></section>
 <section class="block" style="padding-top:0"><div class="wrap">
   <h2>Search St.&nbsp;Croix</h2><p class="sub">Search by address, estate, condo complex or MLS number, then narrow by area, type and price.</p>
@@ -66,7 +66,7 @@ pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | S
   <div class="more" id="more" hidden><button class="btn btn-outline" type="button">Show more</button></div>
   <div class="disclaimer" id="disclaimer"></div>
 </div></section>
-</main>''','Search Listings',JS+'<script>SSListings.featured(document.getElementById("featured"),12,3);SSListings.search();</script>')
+</main>''','Search Listings',JS+'<script>SSListings.featured(document.getElementById("featured"),25);SSListings.search();</script>')
 pages['listing']=page('listing','St. Croix Listing | Stephen Swanton','St. Croix, USVI property details from the MLS, presented by Stephen Swanton, Coldwell Banker St. Croix Realty.','<main><section class="block"><div class="wrap" id="listing"><div class="gallery"><div class="main"></div></div></div></section></main>',None,JS+'<script>SSListings.detail();</script>',canon=False)
 def formpage(slug,title,desc,eyebrow,h1,lead,fn,active):
     return page(slug,title,desc,f'''

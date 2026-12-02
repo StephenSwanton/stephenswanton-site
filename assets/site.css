@@ -82,12 +82,12 @@ footer.site{background:var(--midnight);color:var(--mist);padding:40px 0 48px;fon
 footer.site .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:.88rem;color:var(--white)}
 footer.site a{color:var(--white)}
 
-.lgrid>[hidden]{display:none}
-/* Search page on phones: Stephen's listings become one swipeable row so the search sits close to the top. */
-@media (max-width:700px){
-  #featured{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px;-webkit-overflow-scrolling:touch}
-  #featured>.card{flex:0 0 82%;scroll-snap-align:start}
-  #featured>.card[hidden]{display:block}
-  #featured+.more{display:none}
-  #featured-block .sub::after{content:" Swipe to see more."}
-}
+/* Search page: Stephen's listings as one scrolling row (swipe on phones, arrows on computers) so the search sits near the top. */
+.lrow-wrap{position:relative}
+.lrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:22px;padding-bottom:8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.lrow>.card,.lrow>.empty{flex:0 0 calc((100% - 44px)/3);scroll-snap-align:start}
+.lrow-nav{position:absolute;top:34%;width:42px;height:42px;border-radius:50%;border:1px solid var(--mist);background:var(--white);color:var(--cb-blue);font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(10,23,48,.15);z-index:2}
+.lrow-nav.prev{left:-14px}.lrow-nav.next{right:-14px}
+.lrow-nav[disabled]{opacity:0;pointer-events:none}
+@media (max-width:900px){.lrow>.card,.lrow>.empty{flex-basis:calc((100% - 22px)/2)}}
+@media (max-width:700px){.lrow{gap:14px}.lrow>.card,.lrow>.empty{flex-basis:82%}.lrow-nav{display:none}}

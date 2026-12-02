@@ -42,25 +42,31 @@
   const latest = (list) => list.reduce((m, l) => (l.updated && (!m || l.updated > m) ? l.updated : m), null);
 
   // Featured strip (homepage and search page)
-  // show: how many cards to display before a "See all" button (search page keeps it to one row).
-  async function featured(el, limit, show) {
+  async function featured(el, limit) {
     el.innerHTML = skeletons(Math.min(limit, 3));
     try {
       const d = await get("/api/listings?mode=featured");
       const list = d.results.slice(0, limit);
       el.innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="empty">New listings coming soon.</div>`;
-      if (show && list.length > show) {
-        const cards = [...el.children];
-        cards.slice(show).forEach((c) => (c.hidden = true));
-        const wrap = document.createElement("div");
-        wrap.className = "more";
-        wrap.innerHTML = `<button class="btn btn-outline" type="button">See all ${list.length} of Stephen's listings</button>`;
-        wrap.querySelector("button").onclick = () => { cards.forEach((c) => (c.hidden = false)); wrap.remove(); };
-        el.after(wrap);
-      }
+      if (el.classList.contains("lrow")) scroller(el);
       const disc = document.querySelector("[data-featured-disclaimer]");
       if (disc) disc.innerHTML = disclaimerHTML(d, latest(list));
     } catch (e) { el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  }
+
+  // Arrow buttons for a horizontal row of cards; they hide at either end.
+  function scroller(row) {
+    const wrap = row.parentElement;
+    wrap.querySelectorAll(".lrow-nav").forEach((b) => b.remove());
+    const mk = (cls, label, dir) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "lrow-nav " + cls; b.setAttribute("aria-label", label); b.innerHTML = dir < 0 ? "&#8249;" : "&#8250;";
+      b.onclick = () => row.scrollBy({ left: dir * row.clientWidth * 0.9, behavior: "smooth" });
+      wrap.appendChild(b); return b;
+    };
+    const prev = mk("prev", "Previous listings", -1), next = mk("next", "More listings", 1);
+    const update = () => { prev.disabled = row.scrollLeft < 8; next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 8; };
+    row.addEventListener("scroll", update, { passive: true }); window.addEventListener("resize", update); update();
   }
 
   // Search page
