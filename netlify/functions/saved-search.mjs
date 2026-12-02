@@ -61,7 +61,7 @@ async function create(b) {
   try {
     const { list, total } = await newest(criteria, 4);
     const html = render({ rec, listings: list, total, kind: "welcome", disclaimer: await disclaimer() });
-    await sendEmail({ contactId, subject: "Your St. Croix search is saved", html });
+    await sendEmail({ contactId, subject: "Your St. Croix search is saved", html, emailTo: email });
   } catch (e) { console.error("welcome email", e); }
 
   return reply({ ok: true, updated: !!dup, count: dup ? existing.length : existing.length + 1 });

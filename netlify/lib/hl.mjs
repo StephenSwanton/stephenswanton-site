@@ -58,6 +58,9 @@ export async function emailBlocked(contactId) {
   return !!(c.dnd || c.dndSettings?.Email?.status === "active");
 }
 
-export function sendEmail({ contactId, subject, html }) {
-  return hl("POST", "/conversations/messages", { type: "Email", contactId, subject, html, emailFrom: FROM }, "2021-04-15");
+// emailTo: the address the visitor typed, which may be one of the contact's additional emails.
+export function sendEmail({ contactId, subject, html, emailTo }) {
+  const body = { type: "Email", contactId, subject, html, emailFrom: FROM };
+  if (emailTo) body.emailTo = emailTo;
+  return hl("POST", "/conversations/messages", body, "2021-04-15");
 }

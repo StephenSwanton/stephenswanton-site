@@ -55,7 +55,7 @@ export default async () => {
         if (await emailBlocked(rec.contactId)) {
           rec.active = false; // opted out of email in HighLevel
         } else {
-          await sendEmail({ contactId: rec.contactId, subject: subject(rec, found.length), html: render({ rec, listings: found, disclaimer: disc }) });
+          await sendEmail({ contactId: rec.contactId, emailTo: rec.email, subject: subject(rec, found.length), html: render({ rec, listings: found, disclaimer: disc }) });
           rec.lastSent = new Date().toISOString();
           sent++;
         }
