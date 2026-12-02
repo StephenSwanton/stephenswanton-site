@@ -2,6 +2,7 @@
 // The Private Integration token lives only in the Netlify environment variable HL_API_KEY.
 const BASE = "https://services.leadconnectorhq.com";
 export const LOCATION_ID = process.env.HL_LOCATION_ID || "2selqSBpjLxM9XBh7u0e";
+export const STEPHEN_USER_ID = process.env.HL_USER_ID || "WvyjdK9gO4Tv5wSMuYxd"; // assigning the task sends Stephen HighLevel notifications
 export const FROM = "Stephen Swanton <stephen@stephenswanton.realtor>";
 
 async function hl(method, path, body, version = "2021-07-28") {
@@ -46,7 +47,7 @@ export function addTask(contactId, title, body) {
   d.setUTCDate(d.getUTCDate() + 1);
   while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
   const due = d.toISOString().slice(0, 10) + "T13:00:00Z";
-  return hl("POST", `/contacts/${contactId}/tasks`, { title, body, dueDate: due, completed: false });
+  return hl("POST", `/contacts/${contactId}/tasks`, { title, body, dueDate: due, completed: false, assignedTo: STEPHEN_USER_ID });
 }
 export const addTags = (contactId, tags) => hl("POST", `/contacts/${contactId}/tags`, { tags });
 
