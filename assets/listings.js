@@ -64,28 +64,60 @@
       for (const [k, v] of new FormData(form)) if (v) p.set(k, v);
       return p;
     };
+    // Price steps sized to the St. Croix market: $25K steps to $300K, $50K steps to $1M, then larger jumps.
+    const saleSteps = [];
+    for (let v = 50000; v <= 300000; v += 25000) saleSteps.push(v);
+    for (let v = 350000; v <= 1000000; v += 50000) saleSteps.push(v);
+    saleSteps.push(1250000, 1500000, 2000000, 3000000, 5000000);
+    const rentSteps = [1000, 1250, 1500, 1750, 2000, 2250, 2500, 3000, 3500, 4000, 5000, 6000, 8000];
+    const fmt = (v) => v >= 1000000 ? "$" + (v / 1000000).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : "$" + (v >= 10000 ? v / 1000 + "K" : v.toLocaleString("en-US"));
+    const fillPrices = () => {
+      const steps = mode === "rent" ? rentSteps : saleSteps;
+      for (const [name, blank] of [["min", "No min"], ["max", "No max"]]) {
+        const sel = form.querySelector(`[name=${name}]`), keep = sel.value;
+        sel.innerHTML = `<option value="">${blank}</option>` + steps.map((v) => `<option value="${v}">${fmt(v)}${mode === "rent" ? "/mo" : ""}</option>`).join("");
+        sel.value = steps.includes(+keep) ? keep : "";
+      }
+    };
+    // Restore filters from the page address so a search can be shared or bookmarked.
+    const restore = () => {
+      const q = new URLSearchParams(location.search);
+      for (const el of form.elements) if (el.name && q.has(el.name)) el.value = q.get(el.name);
+    };
+    const remember = () => {
+      const p = new URLSearchParams();
+      for (const [k, v] of new FormData(form)) if (v && !(k === "sort" && v === "newest")) p.set(k, v);
+      const qs = p.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + (mode === "rent" ? "#rentals" : ""));
+    };
     const syncUI = () => {
+      fillPrices();
       tabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
       form.querySelector("[name=type]").closest("label").hidden = mode === "rent";
       form.querySelector("[name=beds]").closest("label").hidden = false;
       document.getElementById("featured-block").hidden = mode === "rent";
     };
+    let seq = 0;
     async function load(reset) {
+      const mine = ++seq;
       if (reset) { page = 1; all = []; grid.innerHTML = skeletons(6); more.hidden = true; }
       try {
         const d = await get("/api/listings?" + params());
+        if (mine !== seq) return;
         all = all.concat(d.results);
-        grid.innerHTML = all.length ? all.map(cardHTML).join("") : `<div class="empty">No St. Croix listings match those filters. Try widening the price range, or call Stephen at (340) 277-4771.</div>`;
+        grid.innerHTML = all.length ? all.map(cardHTML).join("") : `<div class="empty">No St. Croix listings match that search. Try a shorter keyword, a different area or a wider price range, or call Stephen at (340) 277-4771.</div>`;
         count.textContent = d.total ? `${d.total.toLocaleString()} ${mode === "rent" ? "rentals" : "properties"} on St. Croix` : "";
         more.hidden = page >= d.pages;
         disc.innerHTML = disclaimerHTML(d, latest(all));
       } catch (e) { grid.innerHTML = `<div class="empty">${esc(e.message)}</div>`; count.textContent = ""; }
     }
-    tabs.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; history.replaceState(null, "", mode === "rent" ? "#rentals" : "#"); syncUI(); load(true); }));
-    form.addEventListener("change", () => load(true));
+    tabs.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; syncUI(); remember(); load(true); }));
+    form.addEventListener("change", () => { remember(); load(true); });
+    let typing;
+    form.querySelector("[name=q]").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { remember(); load(true); }, 450); });
     more.querySelector("button").addEventListener("click", () => { page++; load(false); });
     window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); load(true); });
-    syncUI(); load(true);
+    syncUI(); restore(); load(true);
   }
 
   // Detail page

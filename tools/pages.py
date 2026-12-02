@@ -49,13 +49,16 @@ pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | S
   <div class="lgrid" id="featured"></div>
 </div></section>
 <section class="block" style="padding-top:0"><div class="wrap">
-  <h2>Search St.&nbsp;Croix</h2><p class="sub">Filter by property type, price and bedrooms.</p>
+  <h2>Search St.&nbsp;Croix</h2><p class="sub">Search by address, estate, condo complex or MLS number, then narrow by area, type and price.</p>
   <div class="tabs" role="tablist"><button role="tab" data-mode="sale" aria-selected="true">For sale</button><button role="tab" data-mode="rent" aria-selected="false">Long-term rentals</button></div>
-  <form class="filters" id="filters" onsubmit="return false">
+  <form class="filters" id="filters" role="search" onsubmit="return false">
+    <label class="kw">Keyword<input type="search" name="q" placeholder="Address, estate, complex or MLS #" autocomplete="off" maxlength="40"></label>
+    <label>Area<select name="area"><option value="">All of St. Croix</option><option value="east-end">East End</option><option value="north-shore">North Shore</option><option value="mid-island">Mid Island</option><option value="south-shore">South Shore</option><option value="west-end">West End</option><option value="christiansted">Christiansted</option><option value="frederiksted">Frederiksted</option></select></label>
     <label>Property type<select name="type"><option value="">All types</option><option value="A1">Homes</option><option value="B1">Condos</option><option value="C1">Land</option><option value="D1">Commercial</option></select></label>
-    <label>Min price<select name="min"><option value="">No min</option><option>1000</option><option>100000</option><option>250000</option><option>500000</option><option>750000</option><option>1000000</option><option>2000000</option></select></label>
-    <label>Max price<select name="max"><option value="">No max</option><option>2000</option><option>3000</option><option>5000</option><option>250000</option><option>500000</option><option>750000</option><option>1000000</option><option>2000000</option><option>5000000</option></select></label>
+    <label>Min price<select name="min"></select></label>
+    <label>Max price<select name="max"></select></label>
     <label>Bedrooms<select name="beds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></label>
+    <label>Bathrooms<select name="baths"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
     <label>Sort<select name="sort"><option value="newest">Newest</option><option value="price-desc">Price, high to low</option><option value="price-asc">Price, low to high</option></select></label>
   </form>
   <div class="count" id="count"></div>

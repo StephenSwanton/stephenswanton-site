@@ -43,6 +43,8 @@ section.block{padding:48px 0}
 /* Filters */
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--icy);padding:18px;border-top:3px solid var(--cb-blue);margin-bottom:22px}
 .filters label{display:flex;flex-direction:column;gap:4px;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--smoky);flex:1 1 150px}
+.filters label.kw{flex:2 1 280px}
+.filters input[type=search]{font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--mist);background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0;width:100%}
 .filters select{font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--mist);background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0}
 .tabs{display:flex;gap:8px;margin-bottom:18px}
 .tabs button{font:inherit;font-weight:500;padding:10px 18px;border:1px solid var(--cb-blue);background:var(--white);color:var(--cb-blue);cursor:pointer}
