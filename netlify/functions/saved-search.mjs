@@ -35,7 +35,7 @@ async function create(b) {
 
   const { id: contactId, isNew } = await upsertContact({
     firstName, lastName, email, phone,
-    tags: ["saved search", "source: website"],
+    tags: ["saved search", "source: website", "new saved search"], // "new saved search" fires the HighLevel alert workflow, which then removes it
     newTags: ["type: lead"],
   });
 
