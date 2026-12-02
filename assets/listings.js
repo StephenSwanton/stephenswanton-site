@@ -42,12 +42,22 @@
   const latest = (list) => list.reduce((m, l) => (l.updated && (!m || l.updated > m) ? l.updated : m), null);
 
   // Featured strip (homepage and search page)
-  async function featured(el, limit) {
+  // show: how many cards to display before a "See all" button (search page keeps it to one row).
+  async function featured(el, limit, show) {
     el.innerHTML = skeletons(Math.min(limit, 3));
     try {
       const d = await get("/api/listings?mode=featured");
       const list = d.results.slice(0, limit);
       el.innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="empty">New listings coming soon.</div>`;
+      if (show && list.length > show) {
+        const cards = [...el.children];
+        cards.slice(show).forEach((c) => (c.hidden = true));
+        const wrap = document.createElement("div");
+        wrap.className = "more";
+        wrap.innerHTML = `<button class="btn btn-outline" type="button">See all ${list.length} of Stephen's listings</button>`;
+        wrap.querySelector("button").onclick = () => { cards.forEach((c) => (c.hidden = false)); wrap.remove(); };
+        el.after(wrap);
+      }
       const disc = document.querySelector("[data-featured-disclaimer]");
       if (disc) disc.innerHTML = disclaimerHTML(d, latest(list));
     } catch (e) { el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }

@@ -81,3 +81,13 @@ section.block{padding:48px 0}
 footer.site{background:var(--midnight);color:var(--mist);padding:40px 0 48px;font-size:.78rem;line-height:1.6;margin-top:40px}
 footer.site .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:.88rem;color:var(--white)}
 footer.site a{color:var(--white)}
+
+.lgrid>[hidden]{display:none}
+/* Search page on phones: Stephen's listings become one swipeable row so the search sits close to the top. */
+@media (max-width:700px){
+  #featured{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  #featured>.card{flex:0 0 82%;scroll-snap-align:start}
+  #featured>.card[hidden]{display:block}
+  #featured+.more{display:none}
+  #featured-block .sub::after{content:" Swipe to see more."}
+}
