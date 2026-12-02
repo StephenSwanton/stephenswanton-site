@@ -193,7 +193,7 @@
   // Manage page (/alerts?e=...&t=...), linked from every alert email.
   async function manage() {
     const root = document.getElementById("alerts");
-    const q = new URLSearchParams(location.search);
+    const q = new URLSearchParams(window.SS_ALERT_QS || location.search);
     const e = q.get("e"), t = q.get("t");
     const LABEL = { asap: "As soon as listed", daily: "Daily", weekly: "Weekly (Fridays)" };
     if (!e || !t) { root.innerHTML = `<div class="empty">Open this page from the "Manage your searches" link in any listing alert email. Need help? Call or text Stephen at <a href="tel:+13402774771">(340) 277-4771</a>.</div>`; return; }

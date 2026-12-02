@@ -6,11 +6,16 @@ def form(fn):
     h=re.search(r'data-height="(\d+)"',s).group(1)
     return s.replace('height:100%',f'height:{h}px')
 NAV=[('/','Home'),('/listings','Search Listings'),('/listings#rentals','Rentals'),('/buy','Buy'),('/sell','Sell'),('/blog','Blog'),('/contact','Contact')]
+# Runs before the Google tag: moves the email and token out of the address bar so they never reach Analytics.
+PRE={'alerts':'<script>window.SS_ALERT_QS=location.search;history.replaceState(null,"",location.pathname);</script>\n'}
 def page(slug,title,desc,body,active=None,script='',index=True,canon=True):
     nav=''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if t==active else ""}>{t}</a></li>' for h,t in NAV)
     return f'''<!doctype html>
 <html lang="en">
 <head>
+{PRE.get(slug,'')}<!-- Google tag (Analytics) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-52KQYMPZRH"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-52KQYMPZRH');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
