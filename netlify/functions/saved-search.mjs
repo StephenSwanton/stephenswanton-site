@@ -1,7 +1,7 @@
 // Saved searches: create one from the listings page, and list, change or stop them from the
 // "manage" link in every alert email.
 import { normalize, describe, searchUrl } from "../lib/filters.mjs";
-import { upsertContact, addNote, addTask, sendEmail } from "../lib/hl.mjs";
+import { upsertContact, addNote, addTask, notifyStephen, sendEmail } from "../lib/hl.mjs";
 import { listFor, save, remove, newId, validToken, normEmail, manageUrl, MAX_PER_PERSON } from "../lib/store.mjs";
 import { recent, newest, disclaimer } from "../lib/match.mjs";
 import { render } from "../lib/alertmail.mjs";
@@ -56,6 +56,8 @@ async function create(b) {
   ].filter(Boolean).join("\n")).catch((e) => console.error(e));
 
   if (!dup) await addTask(contactId, `Saved search: follow up with ${firstName}`, `${describe(criteria)} (${FREQ_LABEL[freq]}). Personal note or text while the search is fresh.`).catch((e) => console.error(e));
+
+  await notifyStephen(contactId, `${dup ? "Updated" : "New"} saved search on the website: ${describe(criteria)} (${FREQ_LABEL[freq]}).${isNew ? " New contact." : ""}`).catch((e) => console.error(e));
 
   // Welcome email with the newest current matches.
   try {

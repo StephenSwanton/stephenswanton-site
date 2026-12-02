@@ -49,6 +49,14 @@ export function addTask(contactId, title, body) {
   const due = d.toISOString().slice(0, 10) + "T13:00:00Z";
   return hl("POST", `/contacts/${contactId}/tasks`, { title, body, dueDate: due, completed: false, assignedTo: STEPHEN_USER_ID });
 }
+// Internal comment on the contact that @mentions Stephen, which pushes to the LeadConnector app and the HighLevel bell.
+export function notifyStephen(contactId, text) {
+  return hl("POST", "/conversations/messages", {
+    type: "InternalComment", contactId,
+    message: `@Stephen Swanton<userId>${STEPHEN_USER_ID}</userId> ${text}`,
+    mentions: [STEPHEN_USER_ID],
+  }, "2021-04-15");
+}
 export const addTags = (contactId, tags) => hl("POST", `/contacts/${contactId}/tags`, { tags });
 
 // True when the contact has opted out of email in HighLevel (DND), so alerts must stop.
