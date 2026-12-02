@@ -17,22 +17,26 @@ async function hl(method, path, body, version = "2021-07-28") {
   return data;
 }
 
-// Finds or creates the contact by email (and phone), then adds tags without removing existing ones.
+// Finds the contact by email, or creates it. An existing contact's name, source and type are never
+// changed; it only gains tags. A new contact gets the extra newTags (e.g. "type: lead").
 export async function upsertContact({ firstName, lastName, email, phone, tags = [], newTags = [] }) {
-  const body = { locationId: LOCATION_ID, firstName, lastName, email, source: "Website saved search" };
+  const q = new URLSearchParams({ locationId: LOCATION_ID, email });
+  const found = (await hl("GET", `/contacts/search/duplicate?${q}`)).contact;
+  if (found?.id) {
+    if (tags.length) await hl("POST", `/contacts/${found.id}/tags`, { tags });
+    return { id: found.id, isNew: false };
+  }
+  const body = { locationId: LOCATION_ID, firstName, lastName, email, source: "Website saved search", tags: [...tags, ...newTags] };
   if (phone) body.phone = phone;
   let d;
-  try { d = await hl("POST", "/contacts/upsert", body); }
+  try { d = await hl("POST", "/contacts/", body); }
   catch (e) {
-    // A phone already on another contact blocks the upsert; retry by email only.
+    // A phone already on another contact blocks creation; create by email only.
     if (!phone) throw e;
     delete body.phone;
-    d = await hl("POST", "/contacts/upsert", body);
+    d = await hl("POST", "/contacts/", body);
   }
-  const id = d.contact?.id;
-  const add = d.new ? [...tags, ...newTags] : tags;
-  if (id && add.length) await hl("POST", `/contacts/${id}/tags`, { tags: add });
-  return { id, isNew: !!d.new };
+  return { id: d.contact?.id, isNew: true };
 }
 
 export const addNote = (contactId, text) => hl("POST", `/contacts/${contactId}/notes`, { body: text });
