@@ -10,6 +10,33 @@ const SELECT = [
 const SORTS = { newest: "-OnMarketDate", "price-asc": "+ListPrice", "price-desc": "-ListPrice" };
 const num = (v) => (v && /^\d+(\.\d+)?$/.test(v) ? Number(v) : null);
 
+// St. Croix regions, built from the quarter code at the end of the MLS "Estate" (StreetName) field.
+// EA/EB East End, NB Northside B, NA Northside A, WE West End, CO Company, QU Queen, KI King, PR Prince,
+// CH Christiansted town, FR / F'STED Frederiksted town. Bare "Southgate" is East End A.
+const any = (vals) => `(${vals.map((v) => `StreetName Eq '${v}'`).join(" Or ")})`;
+const not = (vals) => vals.map((v) => `StreetName Ne '${v}'`);
+// Company Quarter surrounds Christiansted on all sides, so it belongs with the Christiansted area
+// (Golden Rock, Orange Grove, Hermon Hill, La Grande Princesse, Gallows Bay side). La Grande Princesse
+// is split between Company and Queen in the MLS; both halves go with Christiansted.
+const REGIONS = {
+  "east-end": () => [any(["*EA", "*EB", "Southgate"])],
+  "north-shore": () => [any(["*NB"])],
+  "west-end": () => [any(["*WE", "*NA"])],
+  christiansted: () => [any(["*CH", "*CO", "La Grande Princesse*"])],
+  "mid-island": () => [any(["*QU", "*KI", "*PR"]), ...not(["La Grande Princesse*"])],
+  frederiksted: () => [any(["*FR", "*STED"])],
+};
+
+// Keyword: MLS number, or part of an address, estate or complex name.
+function keyword(raw) {
+  const q = String(raw || "").trim().slice(0, 40);
+  if (!q) return null;
+  if (/^\d{2}-\d{1,5}$/.test(q)) return `ListingId Eq '${q}'`;
+  const safe = q.replace(/[’']/g, "*").replace(/[^A-Za-z0-9 .,#&*-]/g, "").replace(/\s+/g, " ").trim();
+  if (safe.replace(/\*/g, "").length < 2) return null;
+  return `(UnparsedAddress Eq '*${safe}*' Or SubdivisionName Eq '*${safe}*')`;
+}
+
 export default async (req) => {
   const u = new URL(req.url).searchParams;
   const mode = ["featured", "sale", "rent"].includes(u.get("mode")) ? u.get("mode") : "sale";
@@ -33,6 +60,12 @@ export default async (req) => {
     if (min) clauses.push(`ListPrice Ge ${min}`);
     if (max) clauses.push(`ListPrice Le ${max}`);
     if (beds) clauses.push(`BedsTotal Ge ${beds}`);
+    const baths = num(u.get("baths"));
+    if (baths) clauses.push(`BathsTotal Ge ${baths}`);
+    const area = REGIONS[u.get("area")];
+    if (area) clauses.push(...area());
+    const kw = keyword(u.get("q"));
+    if (kw) clauses.push(kw);
   }
 
   try {

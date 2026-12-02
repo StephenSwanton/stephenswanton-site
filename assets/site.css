@@ -43,6 +43,8 @@ section.block{padding:48px 0}
 /* Filters */
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--icy);padding:18px;border-top:3px solid var(--cb-blue);margin-bottom:22px}
 .filters label{display:flex;flex-direction:column;gap:4px;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--smoky);flex:1 1 150px}
+.filters label.kw{flex:2 1 280px}
+.filters input[type=search]{font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--mist);background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0;width:100%}
 .filters select{font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--mist);background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0}
 .tabs{display:flex;gap:8px;margin-bottom:18px}
 .tabs button{font:inherit;font-weight:500;padding:10px 18px;border:1px solid var(--cb-blue);background:var(--white);color:var(--cb-blue);cursor:pointer}
@@ -79,3 +81,13 @@ section.block{padding:48px 0}
 footer.site{background:var(--midnight);color:var(--mist);padding:40px 0 48px;font-size:.78rem;line-height:1.6;margin-top:40px}
 footer.site .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:.88rem;color:var(--white)}
 footer.site a{color:var(--white)}
+
+/* Search page: Stephen's listings as one scrolling row (swipe on phones, arrows on computers) so the search sits near the top. */
+.lrow-wrap{position:relative}
+.lrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:22px;padding-bottom:8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.lrow>.card,.lrow>.empty{flex:0 0 calc((100% - 44px)/3);scroll-snap-align:start}
+.lrow-nav{position:absolute;top:34%;width:42px;height:42px;border-radius:50%;border:1px solid var(--mist);background:var(--white);color:var(--cb-blue);font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(10,23,48,.15);z-index:2}
+.lrow-nav.prev{left:-14px}.lrow-nav.next{right:-14px}
+.lrow-nav[disabled]{opacity:0;pointer-events:none}
+@media (max-width:900px){.lrow>.card,.lrow>.empty{flex-basis:calc((100% - 22px)/2)}}
+@media (max-width:700px){.lrow{gap:14px}.lrow>.card,.lrow>.empty{flex-basis:82%}.lrow-nav{display:none}}

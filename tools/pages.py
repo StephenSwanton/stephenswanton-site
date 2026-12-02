@@ -44,18 +44,21 @@ pages={}
 pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | Stephen Swanton','Search every St. Croix, USVI home, condo, land and commercial listing on the MLS, updated throughout the day, with Stephen Swanton of Coldwell Banker St. Croix Realty.',f'''
 <div class="page-head"><div class="wrap"><div class="eyebrow">St. Croix MLS search</div><h1>St.&nbsp;Croix property for sale and rent</h1><p>Every St. Croix listing on the MLS, updated throughout the day. Stephen can show you any property here, whichever brokerage has it listed.</p></div></div>
 <main>
-<section class="block" id="featured-block"><div class="wrap">
-  <h2>Stephen's listings</h2><p class="sub">Properties Stephen currently represents on St.&nbsp;Croix.</p>
-  <div class="lgrid" id="featured"></div>
+<section class="block" id="featured-block" style="padding-bottom:28px"><div class="wrap">
+  <h2>Stephen's listings</h2><p class="sub">Properties Stephen currently represents on St.&nbsp;Croix. Scroll sideways to see them all.</p>
+  <div class="lrow-wrap"><div class="lrow" id="featured"></div></div>
 </div></section>
 <section class="block" style="padding-top:0"><div class="wrap">
-  <h2>Search St.&nbsp;Croix</h2><p class="sub">Filter by property type, price and bedrooms.</p>
+  <h2>Search St.&nbsp;Croix</h2><p class="sub">Search by address, estate, condo complex or MLS number, then narrow by area, type and price.</p>
   <div class="tabs" role="tablist"><button role="tab" data-mode="sale" aria-selected="true">For sale</button><button role="tab" data-mode="rent" aria-selected="false">Long-term rentals</button></div>
-  <form class="filters" id="filters" onsubmit="return false">
+  <form class="filters" id="filters" role="search" onsubmit="return false">
+    <label class="kw">Keyword<input type="search" name="q" placeholder="Address, estate, complex or MLS #" autocomplete="off" maxlength="40"></label>
+    <label>Area<select name="area"><option value="">All of St. Croix</option><option value="east-end">East End</option><option value="north-shore">North Shore</option><option value="mid-island">Mid Island</option><option value="west-end">West End</option><option value="christiansted">Christiansted area</option><option value="frederiksted">Frederiksted</option></select></label>
     <label>Property type<select name="type"><option value="">All types</option><option value="A1">Homes</option><option value="B1">Condos</option><option value="C1">Land</option><option value="D1">Commercial</option></select></label>
-    <label>Min price<select name="min"><option value="">No min</option><option>1000</option><option>100000</option><option>250000</option><option>500000</option><option>750000</option><option>1000000</option><option>2000000</option></select></label>
-    <label>Max price<select name="max"><option value="">No max</option><option>2000</option><option>3000</option><option>5000</option><option>250000</option><option>500000</option><option>750000</option><option>1000000</option><option>2000000</option><option>5000000</option></select></label>
+    <label>Min price<select name="min"></select></label>
+    <label>Max price<select name="max"></select></label>
     <label>Bedrooms<select name="beds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></label>
+    <label>Bathrooms<select name="baths"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
     <label>Sort<select name="sort"><option value="newest">Newest</option><option value="price-desc">Price, high to low</option><option value="price-asc">Price, low to high</option></select></label>
   </form>
   <div class="count" id="count"></div>
@@ -63,7 +66,7 @@ pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | S
   <div class="more" id="more" hidden><button class="btn btn-outline" type="button">Show more</button></div>
   <div class="disclaimer" id="disclaimer"></div>
 </div></section>
-</main>''','Search Listings',JS+'<script>SSListings.featured(document.getElementById("featured"),12);SSListings.search();</script>')
+</main>''','Search Listings',JS+'<script>SSListings.featured(document.getElementById("featured"),25);SSListings.search();</script>')
 pages['listing']=page('listing','St. Croix Listing | Stephen Swanton','St. Croix, USVI property details from the MLS, presented by Stephen Swanton, Coldwell Banker St. Croix Realty.','<main><section class="block"><div class="wrap" id="listing"><div class="gallery"><div class="main"></div></div></div></section></main>',None,JS+'<script>SSListings.detail();</script>',canon=False)
 def formpage(slug,title,desc,eyebrow,h1,lead,fn,active):
     return page(slug,title,desc,f'''

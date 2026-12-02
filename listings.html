@@ -20,18 +20,21 @@
 </div></header>
 <div class="page-head"><div class="wrap"><div class="eyebrow">St. Croix MLS search</div><h1>St.&nbsp;Croix property for sale and rent</h1><p>Every St. Croix listing on the MLS, updated throughout the day. Stephen can show you any property here, whichever brokerage has it listed.</p></div></div>
 <main>
-<section class="block" id="featured-block"><div class="wrap">
-  <h2>Stephen's listings</h2><p class="sub">Properties Stephen currently represents on St.&nbsp;Croix.</p>
-  <div class="lgrid" id="featured"></div>
+<section class="block" id="featured-block" style="padding-bottom:28px"><div class="wrap">
+  <h2>Stephen's listings</h2><p class="sub">Properties Stephen currently represents on St.&nbsp;Croix. Scroll sideways to see them all.</p>
+  <div class="lrow-wrap"><div class="lrow" id="featured"></div></div>
 </div></section>
 <section class="block" style="padding-top:0"><div class="wrap">
-  <h2>Search St.&nbsp;Croix</h2><p class="sub">Filter by property type, price and bedrooms.</p>
+  <h2>Search St.&nbsp;Croix</h2><p class="sub">Search by address, estate, condo complex or MLS number, then narrow by area, type and price.</p>
   <div class="tabs" role="tablist"><button role="tab" data-mode="sale" aria-selected="true">For sale</button><button role="tab" data-mode="rent" aria-selected="false">Long-term rentals</button></div>
-  <form class="filters" id="filters" onsubmit="return false">
+  <form class="filters" id="filters" role="search" onsubmit="return false">
+    <label class="kw">Keyword<input type="search" name="q" placeholder="Address, estate, complex or MLS #" autocomplete="off" maxlength="40"></label>
+    <label>Area<select name="area"><option value="">All of St. Croix</option><option value="east-end">East End</option><option value="north-shore">North Shore</option><option value="mid-island">Mid Island</option><option value="west-end">West End</option><option value="christiansted">Christiansted area</option><option value="frederiksted">Frederiksted</option></select></label>
     <label>Property type<select name="type"><option value="">All types</option><option value="A1">Homes</option><option value="B1">Condos</option><option value="C1">Land</option><option value="D1">Commercial</option></select></label>
-    <label>Min price<select name="min"><option value="">No min</option><option value="1000">$1,000</option><option value="100000">$100,000</option><option value="250000">$250,000</option><option value="500000">$500,000</option><option value="750000">$750,000</option><option value="1000000">$1,000,000</option><option value="2000000">$2,000,000</option></select></label>
-    <label>Max price<select name="max"><option value="">No max</option><option value="2000">$2,000</option><option value="3000">$3,000</option><option value="5000">$5,000</option><option value="250000">$250,000</option><option value="500000">$500,000</option><option value="750000">$750,000</option><option value="1000000">$1,000,000</option><option value="2000000">$2,000,000</option><option value="5000000">$5,000,000</option></select></label>
+    <label>Min price<select name="min"></select></label>
+    <label>Max price<select name="max"></select></label>
     <label>Bedrooms<select name="beds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></label>
+    <label>Bathrooms<select name="baths"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
     <label>Sort<select name="sort"><option value="newest">Newest</option><option value="price-desc">Price, high to low</option><option value="price-asc">Price, low to high</option></select></label>
   </form>
   <div class="count" id="count"></div>
@@ -45,6 +48,6 @@
   <div><a href="/privacy">Privacy Policy</a> &nbsp;|&nbsp; <a href="/terms">Terms</a> &nbsp;|&nbsp; Equal Housing Opportunity</div></div>
   <p>&copy;2026 Coldwell Banker. All Rights Reserved. Coldwell Banker and the Coldwell Banker logos are trademarks of Coldwell Banker Real Estate LLC. The Coldwell Banker&reg; System is comprised of company owned offices which are owned by a subsidiary of Anywhere Advisors LLC and franchised offices which are independently owned and operated. The Coldwell Banker System fully supports the principles of the Fair Housing Act and the Equal Opportunity Act.</p>
 </div></footer>
-<script src="/assets/listings.js"></script><script>SSListings.featured(document.getElementById("featured"),12);SSListings.search();</script>
+<script src="/assets/listings.js"></script><script>SSListings.featured(document.getElementById("featured"),25);SSListings.search();</script>
 </body>
 </html>
