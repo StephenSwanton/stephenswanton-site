@@ -13,7 +13,6 @@ const num = (v) => (v && /^\d+(\.\d+)?$/.test(v) ? Number(v) : null);
 // St. Croix regions, built from the quarter code at the end of the MLS "Estate" (StreetName) field.
 // EA/EB East End, NB Northside B, NA Northside A, WE West End, CO Company, QU Queen, KI King, PR Prince,
 // CH Christiansted town, FR / F'STED Frederiksted town. Bare "Southgate" is East End A.
-const SOUTH_SHORE = ["Cane Garden*", "Granard*", "Grange*", "Longford*"];
 const any = (vals) => `(${vals.map((v) => `StreetName Eq '${v}'`).join(" Or ")})`;
 const not = (vals) => vals.map((v) => `StreetName Ne '${v}'`);
 // Company Quarter surrounds Christiansted on all sides, so it belongs with the Christiansted area
@@ -23,9 +22,8 @@ const REGIONS = {
   "east-end": () => [any(["*EA", "*EB", "Southgate"])],
   "north-shore": () => [any(["*NB"])],
   "west-end": () => [any(["*WE", "*NA"])],
-  christiansted: () => [any(["*CH", "*CO", "La Grande Princesse*"]), ...not(SOUTH_SHORE)],
-  "mid-island": () => [any(["*QU", "*KI", "*PR"]), ...not(["La Grande Princesse*", ...SOUTH_SHORE])],
-  "south-shore": () => [any(SOUTH_SHORE)],
+  christiansted: () => [any(["*CH", "*CO", "La Grande Princesse*"])],
+  "mid-island": () => [any(["*QU", "*KI", "*PR"]), ...not(["La Grande Princesse*"])],
   frederiksted: () => [any(["*FR", "*STED"])],
 };
 
