@@ -15,13 +15,17 @@ const num = (v) => (v && /^\d+(\.\d+)?$/.test(v) ? Number(v) : null);
 // CH Christiansted town, FR / F'STED Frederiksted town. Bare "Southgate" is East End A.
 const SOUTH_SHORE = ["Cane Garden*", "Granard*", "Grange*", "Longford*"];
 const any = (vals) => `(${vals.map((v) => `StreetName Eq '${v}'`).join(" Or ")})`;
+const not = (vals) => vals.map((v) => `StreetName Ne '${v}'`);
+// Company Quarter surrounds Christiansted on all sides, so it belongs with the Christiansted area
+// (Golden Rock, Orange Grove, Hermon Hill, La Grande Princesse, Gallows Bay side). La Grande Princesse
+// is split between Company and Queen in the MLS; both halves go with Christiansted.
 const REGIONS = {
   "east-end": () => [any(["*EA", "*EB", "Southgate"])],
   "north-shore": () => [any(["*NB"])],
   "west-end": () => [any(["*WE", "*NA"])],
-  "mid-island": () => [any(["*QU", "*KI", "*PR", "*CO"]), ...SOUTH_SHORE.map((v) => `StreetName Ne '${v}'`)],
+  christiansted: () => [any(["*CH", "*CO", "La Grande Princesse*"]), ...not(SOUTH_SHORE)],
+  "mid-island": () => [any(["*QU", "*KI", "*PR"]), ...not(["La Grande Princesse*", ...SOUTH_SHORE])],
   "south-shore": () => [any(SOUTH_SHORE)],
-  christiansted: () => [any(["*CH"])],
   frederiksted: () => [any(["*FR", "*STED"])],
 };
 
