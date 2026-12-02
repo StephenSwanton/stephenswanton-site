@@ -197,6 +197,13 @@
   footer{background:var(--midnight);color:var(--mist);padding:40px 0 48px;font-size:.78rem;line-height:1.6}
   footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:.88rem;color:var(--white)}
   footer p.legal{max-width:900px}
+
+  .comm-photo{margin:0 0 34px}
+  .comm-photo .frame{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(184,207,234,.25)}
+  .comm-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 88%;display:block}
+  .comm-photo figcaption{margin-top:10px;font-size:.82rem;color:var(--mist);font-weight:300;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .comm-photo figcaption span{color:var(--smoky)}
+  @media (max-width:640px){.comm-photo .frame{aspect-ratio:3/2}.comm-photo img{object-position:50% 50%}}
 </style>
 </head>
 <body>
@@ -340,6 +347,10 @@
       <h2>Invested in St.&nbsp;Croix</h2>
       <p>Stephen's commitment to the island goes well past the closing table.</p>
     </div>
+    <figure class="comm-photo">
+      <div class="frame"><img src="/assets/stephen-racing.jpg" alt="Stephen Swanton cycling for the U.S. Virgin Islands at the 2026 IRONMAN 70.3 World Championship" loading="lazy" width="1600" height="1066"></div>
+      <figcaption>Racing for the U.S. Virgin Islands at the 2026 IRONMAN 70.3 World Championship in Nice.</figcaption>
+    </figure>
     <div class="comm-grid">
       <div class="comm"><h3>Virgin Islands Triathlon Federation</h3><p>President of the VITF and a board member since 2015, supporting young athletes and the territory's multisport community.</p></div>
       <div class="comm"><h3>Athlete and coach</h3><p>A World Triathlon Level 2 Certified Coach who mentors junior athletes. Multi-time Beauty and the Beast Triathlon winner and multi-time Virgin Islands National Champion in Time Trial and Road Racing, he has raced at the World Triathlon Age-Group Championships in Rotterdam and Torremolinos-Andalucia and the Ironman 70.3 World Championship in Nice.</p></div>
