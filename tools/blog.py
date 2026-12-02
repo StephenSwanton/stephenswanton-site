@@ -10,7 +10,7 @@ STYLE = '''<style>
 .post .btn{margin:6px 8px 6px 0}.byline{display:flex;gap:14px;align-items:center;margin:4px 0 26px;color:var(--ink-soft);font-size:.92rem}
 .byline img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top}
 .posts{display:grid;gap:22px;max-width:860px}.posts a{display:block;padding:22px;border:1px solid var(--glacier);border-top:3px solid var(--cb-blue);text-decoration:none;color:inherit}
-.posts a:hover{box-shadow:0 8px 22px rgba(10,23,48,.12)}.posts h2{font-size:1.4rem;color:var(--cb-blue);margin:6px 0}.posts p{font-weight:300;color:var(--ink-soft)}
+.posts a:hover{box-shadow:0 8px 22px rgba(10,23,48,.12)}.posts h2{font-size:1.4rem;color:var(--cb-blue);margin:6px 0}.posts a.has-img{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:center}.posts a img{width:100%;aspect-ratio:1200/630;object-fit:cover;display:block}@media (max-width:640px){.posts a.has-img{grid-template-columns:1fr;gap:14px}}.posts p{font-weight:300;color:var(--ink-soft)}
 .events{display:grid;gap:14px;margin:22px 0 26px}.ev{display:flex;gap:18px;align-items:flex-start;padding:16px;background:var(--icy);border-left:3px solid var(--cb-blue)}
 .ev .d{flex:0 0 72px;text-align:center;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--smoky);line-height:1.3}.ev .d b{display:block;font-family:var(--display);font-size:1.15rem;font-weight:400;color:var(--cb-blue);letter-spacing:0;white-space:nowrap}
 .ev h3{font-size:1.15rem;color:var(--midnight);font-weight:400;margin-bottom:2px}.ev p{margin:0;font-size:.95rem}
@@ -31,7 +31,7 @@ os.makedirs('blog', exist_ok=True)
 for p in posts:
     ld = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p['title'], "description": p['description'],
           "datePublished": p['date'], "dateModified": p.get('updated', p['date']),
-          "url": f"https://stephenswanton.realtor/blog/{p['slug']}", "image": "https://stephenswanton.realtor/headshot.png",
+          "url": f"https://stephenswanton.realtor/blog/{p['slug']}", "image": "https://stephenswanton.realtor" + p.get('image', '/headshot.png'),
           "author": {"@type": "Person", "name": "Stephen Swanton", "url": "https://stephenswanton.realtor/",
                      "jobTitle": "REALTOR", "worksFor": {"@type": "RealEstateAgent", "name": "Coldwell Banker St. Croix Realty"}},
           "publisher": {"@type": "Person", "name": "Stephen Swanton"}}
@@ -44,10 +44,15 @@ for p in posts:
 <p style="margin-top:34px"><a href="/blog">&larr; All posts</a></p>
 </div></section></main>'''
     out = pages.page(f"blog/{p['slug']}", f"{p['title']} | Stephen Swanton", p['description'], body, 'Blog')
+    img = 'https://stephenswanton.realtor' + p.get('image', '/headshot.png')
+    og = (f'<meta property="og:type" content="article">\n<meta property="og:title" content="{html.escape(p["title"])}">\n'
+          f'<meta property="og:description" content="{html.escape(p["description"])}">\n<meta property="og:url" content="https://stephenswanton.realtor/blog/{p["slug"]}">\n'
+          f'<meta property="og:image" content="{img}">\n<meta name="twitter:card" content="summary_large_image">\n')
+    out = out.replace('<link rel="icon"', og + '<link rel="icon"', 1)
     out = out.replace('href="/assets', 'href="/assets').replace('src="/cb-logo', 'src="/cb-logo')
     open(f"blog/{p['slug']}.html", 'w').write(re.sub(r'\n\n+', '\n', out))
 
-items = ''.join(f'''<a href="/blog/{p['slug']}"><div class="meta">{html.escape(p['tag'])} &middot; {nice(p['date'])}</div><h2>{html.escape(p['title'])}</h2><p>{html.escape(p['description'])}</p></a>''' for p in posts)
+items = ''.join(f'''<a href="/blog/{p['slug']}"{' class="has-img"' if p.get('image') else ''}>{f'<img src="{p["image"]}" alt="{html.escape(p.get("imageAlt",""))}" loading="lazy">' if p.get('image') else ''}<div><div class="meta">{html.escape(p['tag'])} &middot; {nice(p['date'])}</div><h2>{html.escape(p['title'])}</h2><p>{html.escape(p['description'])}</p></div></a>''' for p in posts)
 body = f'''{STYLE}
 <div class="page-head"><div class="wrap"><div class="eyebrow">Stephen's blog</div><h1>St.&nbsp;Croix real estate and island life</h1><p>Monthly market updates from the MLS, guides for buyers and sellers, and what is happening around St.&nbsp;Croix, from Stephen Swanton, REALTOR&reg;.</p></div></div>
 <main><section class="block"><div class="wrap"><div class="posts">{items or '<p class="sub">The first posts are on the way. Check back soon.</p>'}</div></div></section></main>'''
