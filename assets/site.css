@@ -141,3 +141,15 @@ footer.site a{color:var(--white)}
 .notice{background:var(--icy);border-left:3px solid var(--celestial);padding:12px 16px;margin-bottom:18px}
 .notice.err{border-left-color:#b3261e}
 .linkish{background:none;border:0;color:var(--cb-blue);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+
+/* Keyword suggestions */
+.filters label.kw{position:relative}
+.kw-list{position:absolute;left:0;right:0;top:100%;z-index:30;list-style:none;background:var(--white);border:1px solid var(--mist);border-top:0;box-shadow:0 10px 24px rgba(10,23,48,.14);max-height:340px;overflow:auto;text-transform:none;letter-spacing:0}
+.kw-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 12px;cursor:pointer;font-size:.95rem;color:var(--ink)}
+.kw-list li[aria-selected=true],.kw-list li:hover{background:var(--icy)}
+.kw-list li mark{background:none;color:var(--cb-blue);font-weight:600}
+.kw-list li small{color:var(--smoky);font-size:.78rem;white-space:nowrap}
+.empty .dym{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.empty .dym button{font:inherit;font-size:.92rem;padding:7px 14px;border:1px solid var(--cb-blue);background:var(--white);color:var(--cb-blue);border-radius:2px;cursor:pointer}
+.empty .dym button:hover{background:var(--cb-blue);color:var(--white)}
+.lgrid>.empty{grid-column:1/-1}

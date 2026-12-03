@@ -35,14 +35,26 @@ export function regionOf(street) {
 }
 export const TYPES = { A1: "Homes", B1: "Condos", C1: "Land", D1: "Commercial" };
 
-// Keyword: MLS number, or part of an address, estate or complex name.
-function keyword(raw) {
-  const q = String(raw || "").trim().slice(0, 40);
+// Words that describe every listing on the site, so they narrow nothing on their own ("St. Croix", "STX", ZIP codes).
+const ISLAND = /\b(?:st\.?|saint)\s*croix\b|\bstx\b|\bu\.?s\.?v\.?i\.?\b|\bvirgin islands\b|\bvi\b|\b008[245]\d\b/gi;
+const clean = (v) => String(v || "").replace(/[’']/g, "*").replace(/[^A-Za-z0-9 .,#&*-]/g, "").replace(/\s+/g, " ").trim();
+
+// Keyword: MLS number, a place picked from the suggestion list (exact estate and/or condo complex),
+// or free text matched against the address, subdivision and condo name.
+function keyword(raw, kind) {
+  const q = String(raw || "").trim().slice(0, 60);
   if (!q) return null;
   if (/^\d{2}-\d{1,5}$/.test(q)) return `ListingId Eq '${q}'`;
-  const safe = q.replace(/[’']/g, "*").replace(/[^A-Za-z0-9 .,#&*-]/g, "").replace(/\s+/g, " ").trim();
+  const name = clean(q);
+  if (name && /^(c|e|ce)$/.test(kind || "")) {
+    const or = [];
+    if (kind.includes("c")) or.push(`StreetAdditionalInfo Eq '${name}'`, `SubdivisionName Eq '${name}'`);
+    if (kind.includes("e")) or.push(`StreetName Eq '${name}'`, `StreetName Eq '${name} *'`);
+    return `(${or.join(" Or ")})`;
+  }
+  const safe = clean(q.replace(ISLAND, " ")).replace(/^[\s.,-]+|[\s.,-]+$/g, "");
   if (safe.replace(/\*/g, "").length < 2) return null;
-  return `(UnparsedAddress Eq '*${safe}*' Or SubdivisionName Eq '*${safe}*')`;
+  return `(UnparsedAddress Eq '*${safe}*' Or SubdivisionName Eq '*${safe}*' Or StreetAdditionalInfo Eq '*${safe}*')`;
 }
 
 // Keeps only recognized search fields, in a stable shape.
@@ -54,8 +66,10 @@ export function normalize(input = {}) {
   const area = get("area");
   if (REGIONS[area]) c.area = area;
   for (const k of ["min", "max", "beds", "baths"]) { const v = num(get(k)); if (v) c[k] = v; }
-  const q = String(get("q") || "").trim().slice(0, 40);
+  const q = String(get("q") || "").trim().slice(0, 60);
   if (q) c.q = q;
+  const qk = get("qk");
+  if (q && /^(c|e|ce)$/.test(qk || "")) c.qk = qk;
   return c;
 }
 
@@ -71,7 +85,7 @@ export function searchClauses(c, { activeOnly = false } = {}) {
   if (c.beds) clauses.push(`BedsTotal Ge ${c.beds}`);
   if (c.baths) clauses.push(`BathsTotal Ge ${c.baths}`);
   if (c.area) clauses.push(...REGIONS[c.area].clauses());
-  const kw = keyword(c.q);
+  const kw = keyword(c.q, c.qk);
   if (kw) clauses.push(kw);
   return clauses;
 }
@@ -95,7 +109,7 @@ export function describe(c) {
 // Site link that reopens the same search.
 export function searchUrl(c, base = "https://stephenswanton.realtor") {
   const p = new URLSearchParams();
-  for (const k of ["q", "area", "type", "min", "max", "beds", "baths"]) if (c[k]) p.set(k, c[k]);
+  for (const k of ["q", "qk", "area", "type", "min", "max", "beds", "baths"]) if (c[k]) p.set(k, c[k]);
   const qs = p.toString();
   return `${base}/listings${qs ? "?" + qs : ""}${c.mode === "rent" ? "#rentals" : ""}`;
 }
