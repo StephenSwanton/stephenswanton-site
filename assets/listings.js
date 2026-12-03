@@ -61,7 +61,7 @@
       if (hi) p.set("max", hi);
     }
     if (l.beds >= 2 && ["A1", "B1"].includes(l.type) || l.rental && l.beds >= 2) p.set("beds", Math.min(5, l.beds - 1));
-    p.set("save", "1");
+    p.set("like", l.address || "");
     const what = l.rental ? "long-term rentals" : TYPE_LABEL[l.type] || "listings";
     return { url: "/listings?" + p + (l.rental ? "#rentals" : ""), text: `New ${what}${l.area ? " in the " + AREA_LABEL[l.area] : " on St. Croix"} in a similar price range, emailed to you when they come on the market.` };
   }
@@ -155,9 +155,16 @@
     window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); load(true); });
     syncUI(); restore(); load(true);
     saveDialog(() => ({ mode, form }));
-    // Arriving from a listing's "Get listings like this" link: open the alert form with the filters filled in.
+    // Arriving from a listing's "Get listings like this" link: the filters are already set to match it.
+    // Show a short note so the visitor can adjust them before saving the alert.
     const q = new URLSearchParams(location.search);
-    if (q.has("save")) { remember(); document.getElementById("save-open")?.click(); }
+    if (q.has("like")) {
+      const name = q.get("like").trim().slice(0, 80);
+      remember();
+      form.insertAdjacentHTML("beforebegin", `<div class="like-note" role="status"><strong>Here is a search for listings like ${name ? esc(name) : "the one you were viewing"}.</strong> Change any filter below, then click <em>Get new listings like this</em> to start your email alerts.</div>`);
+      form.previousElementSibling.scrollIntoView({ block: "start" });
+      document.getElementById("save-open")?.classList.add("pulse");
+    }
   }
 
   // "Get new listings like this": saves the current search and emails new matches.
@@ -186,9 +193,11 @@
       const saved = store.get();
       for (const k of ["firstName", "lastName", "email", "phone"]) if (saved[k] && !f.elements[k].value) f.elements[k].value = saved[k];
       stepForm.hidden = false; stepDone.hidden = true; err.hidden = true; opened = Date.now();
+      open.classList.remove("pulse");
       dlg.showModal();
     });
     dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+    document.getElementById("save-edit")?.addEventListener("click", () => { dlg.close(); const flt = document.getElementById("filters"); flt.scrollIntoView({ block: "start", behavior: "smooth" }); flt.querySelector("select")?.focus({ preventScroll: true }); });
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
