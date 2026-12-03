@@ -99,7 +99,8 @@
   let placesP;
   const places = () => (placesP ||= fetch("/api/places").then((r) => r.json()).then((j) => (j.places || []).map((p) => ({ ...p, key: norm(p.n), flat: norm(p.n).replace(/ /g, "") }))).catch(() => { placesP = null; return []; }));
   const norm = (s) => String(s || "").toLowerCase().replace(/[’']/g, "").replace(/\bsaint\b/g, "st").replace(/^estate\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
-  const KIND = { c: "Condo complex", e: "Estate", ce: "Estate and condo complex" };
+  const KIND = { c: "Condo complex", e: "Estate", ce: "Estate and complex, all listings" };
+  const ORDER = { c: 0, e: 1, ce: 2 };
   function lev(a, b) {
     const m = a.length, n = b.length; if (!m || !n) return m || n;
     let prev = Array.from({ length: n + 1 }, (_, j) => j);
@@ -137,13 +138,14 @@
       else { const f = fuzzy(q, p); if (f) s = 40 + f * 20; }
       if (s) scored.push([s, p]);
     }
-    return scored.sort((a, b) => b[0] - a[0] || b[1].count - a[1].count || a[1].n.length - b[1].n.length).map((x) => x[1]);
+    return scored.sort((a, b) => b[0] - a[0] || (a[1].key === b[1].key ? ORDER[a[1].k] - ORDER[b[1].k] : b[1].count - a[1].count || a[1].n.length - b[1].n.length)).map((x) => x[1]);
   }
   function closest(list, raw) {
     const q = norm(raw);
     if (q.length < 3) return [];
     return list.map((p) => [Math.max(fuzzy(q, p), 1 - lev(q, p.key) / Math.max(q.length, p.key.length)), p])
-      .filter((x) => x[0] >= 0.6).sort((a, b) => b[0] - a[0]).slice(0, 3).map((x) => x[1]);
+      .filter((x) => x[0] >= 0.6).sort((a, b) => b[0] - a[0] || ORDER[b[1].k] - ORDER[a[1].k])
+      .filter((x, i, a) => a.findIndex((y) => y[1].key === x[1].key) === i).slice(0, 3).map((x) => x[1]);
   }
   function suggest(input, kind, pick) {
     const ul = document.getElementById("kw-list");
@@ -165,7 +167,7 @@
       const mine = ++n, v = input.value;
       const list = await places();
       if (mine !== n) return;
-      const exact = list.find((p) => p.key === norm(v));
+      const same = list.filter((p) => p.key === norm(v)), exact = same.find((p) => p.k === "ce") || same[0];
       kind.value = exact ? exact.k : "";
       items = rank(list, v).slice(0, 8); active = -1;
       if (document.activeElement === input) show();
