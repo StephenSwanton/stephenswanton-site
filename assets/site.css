@@ -78,6 +78,8 @@ section.block{padding:48px 0}
 .ask h3{font-size:1.25rem;color:var(--cb-blue);margin-bottom:8px;font-weight:400}
 .ask p{font-weight:300;font-size:.95rem;margin-bottom:14px}
 .ask .btn{display:block;text-align:center;margin-bottom:10px}
+.ask .like{border-top:1px solid var(--mist);margin-top:18px;padding-top:18px}
+.ask .like .btn{margin-bottom:0}
 footer.site{background:var(--midnight);color:var(--mist);padding:40px 0 48px;font-size:.78rem;line-height:1.6;margin-top:40px}
 footer.site .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:.88rem;color:var(--white)}
 footer.site a{color:var(--white)}
@@ -96,6 +98,12 @@ footer.site a{color:var(--white)}
 .count-row .count{margin:0}
 .save-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px}
 @media (max-width:700px){.save-btn{width:100%;justify-content:center}}
+.like-note{background:var(--icy);border-left:3px solid var(--cb-blue);padding:14px 18px;margin:0 0 16px;font-weight:300;line-height:1.5}
+.like-note strong{font-weight:500;color:var(--cb-blue)}
+.save-btn.pulse{animation:savepulse 1.6s ease-in-out 3}
+@keyframes savepulse{0%,100%{box-shadow:0 0 0 0 rgba(31,105,255,.55)}50%{box-shadow:0 0 0 8px rgba(31,105,255,0)}}
+@media (prefers-reduced-motion:reduce){.save-btn.pulse{animation:none}}
+.linkish{background:none;border:0;padding:0;color:var(--cb-blue);text-decoration:underline;cursor:pointer;font:inherit;font-size:.9em;white-space:nowrap}
 .save-dlg{border:0;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;box-shadow:0 20px 60px rgba(10,23,48,.35);border-top:4px solid var(--cb-blue)}
 .save-dlg::backdrop{background:rgba(10,23,48,.6)}
 .save-dlg form{padding:28px 28px 24px;position:relative;display:block}

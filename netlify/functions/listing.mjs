@@ -1,4 +1,5 @@
 import { spark, system, card, json, photoUrl, myKeys, clean as cleanAll } from "../lib/spark.mjs";
+import { regionOf } from "../lib/filters.mjs";
 
 export default async (req) => {
   const id = new URL(req.url).searchParams.get("id") || "";
@@ -12,6 +13,7 @@ export default async (req) => {
     const clean = (v) => (typeof v === "string" && /^\*+$/.test(v) ? "" : v);
     return json({
       ...card(r, await myKeys()),
+      area: regionOf(f.StreetName),
       remarks: clean(f.PublicRemarks) || "",
       yearBuilt: clean(f.YearBuilt) || null,
       daysOnMarket: f.DaysOnMarket ?? null,

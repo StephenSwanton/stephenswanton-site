@@ -20,6 +20,19 @@ export const REGIONS = {
   christiansted: { label: "Christiansted area", clauses: () => [any(["*CH", "*CO", "La Grande Princesse*"])] },
   frederiksted: { label: "Frederiksted", clauses: () => [any(["*FR", "*STED"])] },
 };
+// The region a listing sits in, from its MLS "Estate" (StreetName) value, using the same rules as REGIONS.
+export function regionOf(street) {
+  const s = String(street || "").trim().toUpperCase();
+  if (!s) return null;
+  if (s.startsWith("LA GRANDE PRINCESSE")) return "christiansted";
+  if (s === "SOUTHGATE" || /(EA|EB)$/.test(s)) return "east-end";
+  if (/NB$/.test(s)) return "north-shore";
+  if (/(QU|KI|PR)$/.test(s)) return "mid-island";
+  if (/(WE|NA)$/.test(s)) return "west-end";
+  if (/(CH|CO)$/.test(s)) return "christiansted";
+  if (/(FR|STED)$/.test(s)) return "frederiksted";
+  return null;
+}
 export const TYPES = { A1: "Homes", B1: "Condos", C1: "Land", D1: "Commercial" };
 
 // Keyword: MLS number, or part of an address, estate or complex name.
