@@ -95,6 +95,94 @@
     row.addEventListener("scroll", update, { passive: true }); window.addEventListener("resize", update); update();
   }
 
+  // Keyword suggestions: estates and condo complexes with listings on the market right now.
+  let placesP;
+  const places = () => (placesP ||= fetch("/api/places").then((r) => r.json()).then((j) => (j.places || []).map((p) => ({ ...p, key: norm(p.n), flat: norm(p.n).replace(/ /g, "") }))).catch(() => { placesP = null; return []; }));
+  const norm = (s) => String(s || "").toLowerCase().replace(/[’']/g, "").replace(/\bsaint\b/g, "st").replace(/^estate\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const KIND = { c: "Condo complex", e: "Estate", ce: "Estate and condo complex" };
+  function lev(a, b) {
+    const m = a.length, n = b.length; if (!m || !n) return m || n;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+  // Closeness of a typed word to the start of a name or any word in it, allowing a typo or two.
+  function fuzzy(q, p) {
+    if (q.length < 3) return 0;
+    let best = 0;
+    for (const w of [p.key, ...p.key.split(" ").map((_, i, a) => a.slice(i).join(" "))]) {
+      for (let L = q.length - 1; L <= q.length + 1; L++) {
+        const r = 1 - lev(q, w.slice(0, L)) / q.length;
+        if (r > best) best = r;
+      }
+    }
+    const allow = q.length >= 7 ? 0.7 : q.length >= 4 ? 0.74 : 0.99;
+    return best >= allow ? best : 0;
+  }
+  function rank(list, raw) {
+    const q = norm(raw), flat = q.replace(/ /g, "");
+    if (!q || /^\d{2}-\d/.test(raw.trim())) return [];
+    const scored = [];
+    for (const p of list) {
+      let s = 0;
+      if (p.key === q) s = 100;
+      else if (p.key.startsWith(q)) s = 90;
+      else if ((" " + p.key).includes(" " + q)) s = 80;
+      else if (q.length >= 3 && p.key.includes(q)) s = 70;
+      else if (flat.length >= 3 && p.flat.includes(flat)) s = 65;
+      else { const f = fuzzy(q, p); if (f) s = 40 + f * 20; }
+      if (s) scored.push([s, p]);
+    }
+    return scored.sort((a, b) => b[0] - a[0] || b[1].count - a[1].count || a[1].n.length - b[1].n.length).map((x) => x[1]);
+  }
+  function closest(list, raw) {
+    const q = norm(raw);
+    if (q.length < 3) return [];
+    return list.map((p) => [Math.max(fuzzy(q, p), 1 - lev(q, p.key) / Math.max(q.length, p.key.length)), p])
+      .filter((x) => x[0] >= 0.6).sort((a, b) => b[0] - a[0]).slice(0, 3).map((x) => x[1]);
+  }
+  function suggest(input, kind, pick) {
+    const ul = document.getElementById("kw-list");
+    if (!ul) return;
+    let items = [], active = -1;
+    const hl = (name, q) => {
+      const i = name.toLowerCase().indexOf(q.toLowerCase());
+      return i < 0 || !q ? esc(name) : esc(name.slice(0, i)) + "<mark>" + esc(name.slice(i, i + q.length)) + "</mark>" + esc(name.slice(i + q.length));
+    };
+    const close = () => { ul.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; };
+    const show = () => {
+      ul.innerHTML = items.map((p, i) => `<li role="option" id="kw-${i}" aria-selected="${i === active}" data-i="${i}"><span>${hl(p.n, input.value.trim())}</span><small>${KIND[p.k] || ""}</small></li>`).join("");
+      ul.hidden = !items.length; input.setAttribute("aria-expanded", String(!!items.length));
+      if (active >= 0) { input.setAttribute("aria-activedescendant", "kw-" + active); ul.children[active]?.scrollIntoView({ block: "nearest" }); }
+    };
+    const choose = (i) => { const p = items[i]; if (!p) return; close(); pick(p); };
+    let n = 0;
+    const update = async () => {
+      const mine = ++n, v = input.value;
+      const list = await places();
+      if (mine !== n) return;
+      const exact = list.find((p) => p.key === norm(v));
+      kind.value = exact ? exact.k : "";
+      items = rank(list, v).slice(0, 8); active = -1;
+      if (document.activeElement === input) show();
+    };
+    input.addEventListener("input", update);
+    input.addEventListener("focus", () => { places(); if (input.value.trim() && !kind.value) update(); });
+    input.addEventListener("keydown", (e) => {
+      if (ul.hidden) { if (e.key === "ArrowDown" && input.value.trim()) update(); return; }
+      if (e.key === "ArrowDown") { e.preventDefault(); active = (active + 1) % items.length; show(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); active = active <= 0 ? items.length - 1 : active - 1; show(); }
+      else if (e.key === "Enter") { if (active >= 0) { e.preventDefault(); choose(active); } else close(); }
+      else if (e.key === "Escape") { e.preventDefault(); close(); }
+    });
+    ul.addEventListener("mousedown", (e) => { const li = e.target.closest("li"); if (li) { e.preventDefault(); choose(+li.dataset.i); } });
+    input.addEventListener("blur", () => setTimeout(close, 120));
+  }
+
   // Search page
   function search() {
     const grid = document.getElementById("results"), count = document.getElementById("count"), more = document.getElementById("more");
@@ -141,16 +229,31 @@
         const d = await get("/api/listings?" + params());
         if (mine !== seq) return;
         all = all.concat(d.results);
-        grid.innerHTML = all.length ? all.map(cardHTML).join("") : `<div class="empty">No St. Croix listings match that search. Try a shorter keyword, a different area or a wider price range, or call Stephen at (340) 277-4771.</div>`;
+        grid.innerHTML = all.length ? all.map(cardHTML).join("") : await emptyHTML();
         count.textContent = d.total ? `${d.total.toLocaleString()} ${mode === "rent" ? "rentals" : "properties"} on St. Croix` : "";
         more.hidden = page >= d.pages;
         disc.innerHTML = disclaimerHTML(d, latest(all));
       } catch (e) { grid.innerHTML = `<div class="empty">${esc(e.message)}</div>`; count.textContent = ""; }
     }
     tabs.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; syncUI(); remember(); load(true); }));
-    form.addEventListener("change", () => { remember(); load(true); });
+    form.addEventListener("change", (e) => { if (e.target.name === "q") return; remember(); load(true); });
     let typing;
-    form.querySelector("[name=q]").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { remember(); load(true); }, 450); });
+    const kw = form.querySelector("[name=q]"), qk = form.querySelector("[name=qk]");
+    kw.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { remember(); load(true); }, 450); });
+    const pick = (p) => { kw.value = p.n; qk.value = p.k; clearTimeout(typing); remember(); load(true); };
+    suggest(kw, qk, pick);
+    // No matches: offer the closest estate or complex names instead of a dead end.
+    let nearby = [];
+    grid.addEventListener("click", (e) => { const b = e.target.closest(".dym button"); if (b && nearby[+b.dataset.i]) pick(nearby[+b.dataset.i]); });
+    async function emptyHTML() {
+      const q = kw.value.trim();
+      const base = `No St. Croix listings match that search. Try a shorter keyword, a different area or a wider price range, or call Stephen at <a href="tel:+13402774771">(340) 277-4771</a>.`;
+      if (!q || qk.value) return `<div class="empty">${base}</div>`;
+      const near = closest(await places(), q);
+      if (!near.length) return `<div class="empty">${base}</div>`;
+      nearby = near;
+      return `<div class="empty">Nothing on the market matches "${esc(q)}" right now.<div class="dym">Did you mean ${near.map((p, i) => `<button type="button" data-i="${i}">${esc(p.n)}</button>`).join("")}</div><p style="margin-top:14px">Or call Stephen at <a href="tel:+13402774771">(340) 277-4771</a>.</p></div>`;
+    }
     more.querySelector("button").addEventListener("click", () => { page++; load(false); });
     window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); load(true); });
     syncUI(); restore(); load(true);
