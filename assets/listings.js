@@ -155,15 +155,14 @@
     window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); load(true); });
     syncUI(); restore(); load(true);
     saveDialog(() => ({ mode, form }));
-    // Arriving from a listing's "Get listings like this" link: the filters are already set to match it.
-    // Show a short note so the visitor can adjust them before saving the alert.
+    // Arriving from a listing's "Get listings like this" link: the filters are already set to match it and
+    // the alert form opens. The note behind it explains how to adjust the search after "Change search".
     const q = new URLSearchParams(location.search);
     if (q.has("like")) {
       const name = q.get("like").trim().slice(0, 80);
       remember();
       form.insertAdjacentHTML("beforebegin", `<div class="like-note" role="status"><strong>Here is a search for listings like ${name ? esc(name) : "the one you were viewing"}.</strong> Change any filter below, then click <em>Get new listings like this</em> to start your email alerts.</div>`);
-      form.previousElementSibling.scrollIntoView({ block: "start" });
-      document.getElementById("save-open")?.classList.add("pulse");
+      document.getElementById("save-open")?.click();
     }
   }
 
@@ -197,7 +196,13 @@
       dlg.showModal();
     });
     dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
-    document.getElementById("save-edit")?.addEventListener("click", () => { dlg.close(); const flt = document.getElementById("filters"); flt.scrollIntoView({ block: "start", behavior: "smooth" }); flt.querySelector("select")?.focus({ preventScroll: true }); });
+    document.getElementById("save-edit")?.addEventListener("click", () => {
+      dlg.close();
+      const flt = document.getElementById("filters"), note = document.querySelector(".like-note");
+      (note || flt).scrollIntoView({ block: "start", behavior: "smooth" });
+      flt.querySelector("select")?.focus({ preventScroll: true });
+      open.classList.add("pulse");
+    });
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
