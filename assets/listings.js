@@ -39,6 +39,32 @@
     if (!r.ok || j.error) throw new Error(j.error || "Listings are temporarily unavailable.");
     return j;
   }
+  // Price steps sized to the St. Croix market: $25K steps to $300K, $50K steps to $1M, then larger jumps.
+  const saleSteps = [];
+  for (let v = 50000; v <= 300000; v += 25000) saleSteps.push(v);
+  for (let v = 350000; v <= 1000000; v += 50000) saleSteps.push(v);
+  saleSteps.push(1250000, 1500000, 2000000, 3000000, 5000000);
+  const rentSteps = [1000, 1250, 1500, 1750, 2000, 2250, 2500, 3000, 3500, 4000, 5000, 6000, 8000];
+  const AREA_LABEL = { "east-end": "East End", "north-shore": "North Shore", "mid-island": "Mid Island", "west-end": "West End", christiansted: "Christiansted area", frederiksted: "Frederiksted" };
+  const TYPE_LABEL = { A1: "homes", B1: "condos", C1: "land", D1: "commercial property" };
+
+  // A search for listings like this one: same area and type, a price band around it, and one bedroom fewer.
+  // Opens the search page with those filters and the "Get new listings like this" form ready to fill in.
+  function likeThis(l) {
+    const p = new URLSearchParams();
+    if (l.area) p.set("area", l.area);
+    if (!l.rental && TYPE_LABEL[l.type]) p.set("type", l.type);
+    const steps = l.rental ? rentSteps : saleSteps;
+    if (l.price) {
+      const lo = steps.filter((v) => v <= l.price * 0.75).pop(), hi = steps.find((v) => v >= l.price * 1.25);
+      if (lo) p.set("min", lo);
+      if (hi) p.set("max", hi);
+    }
+    if (l.beds >= 2 && ["A1", "B1"].includes(l.type) || l.rental && l.beds >= 2) p.set("beds", Math.min(5, l.beds - 1));
+    p.set("save", "1");
+    const what = l.rental ? "long-term rentals" : TYPE_LABEL[l.type] || "listings";
+    return { url: "/listings?" + p + (l.rental ? "#rentals" : ""), text: `New ${what}${l.area ? " in the " + AREA_LABEL[l.area] : " on St. Croix"} in a similar price range, emailed to you when they come on the market.` };
+  }
   const latest = (list) => list.reduce((m, l) => (l.updated && (!m || l.updated > m) ? l.updated : m), null);
 
   // Featured strip (homepage and search page)
@@ -80,12 +106,6 @@
       for (const [k, v] of new FormData(form)) if (v) p.set(k, v);
       return p;
     };
-    // Price steps sized to the St. Croix market: $25K steps to $300K, $50K steps to $1M, then larger jumps.
-    const saleSteps = [];
-    for (let v = 50000; v <= 300000; v += 25000) saleSteps.push(v);
-    for (let v = 350000; v <= 1000000; v += 50000) saleSteps.push(v);
-    saleSteps.push(1250000, 1500000, 2000000, 3000000, 5000000);
-    const rentSteps = [1000, 1250, 1500, 1750, 2000, 2250, 2500, 3000, 3500, 4000, 5000, 6000, 8000];
     const fmt = (v) => v >= 1000000 ? "$" + (v / 1000000).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : "$" + (v >= 10000 ? v / 1000 + "K" : v.toLocaleString("en-US"));
     const fillPrices = () => {
       const steps = mode === "rent" ? rentSteps : saleSteps;
@@ -135,6 +155,9 @@
     window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); load(true); });
     syncUI(); restore(); load(true);
     saveDialog(() => ({ mode, form }));
+    // Arriving from a listing's "Get listings like this" link: open the alert form with the filters filled in.
+    const q = new URLSearchParams(location.search);
+    if (q.has("save")) { remember(); document.getElementById("save-open")?.click(); }
   }
 
   // "Get new listings like this": saves the current search and emails new matches.
@@ -247,6 +270,7 @@
         ["Type", l.typeLabel], ["Year built", l.yearBuilt], ["Status", l.status], ["MLS #", l.mls],
       ].filter(([, v]) => v);
       const subject = encodeURIComponent(`Inquiry: ${l.address} (MLS ${l.mls})`);
+      const like = likeThis(l);
       root.innerHTML = `
         <div class="gallery">
           <div class="main">${l.photos[0] ? `<img id="gimg" src="${esc(l.photos[0].src)}" alt="${esc(l.address)}">` : ""}
@@ -270,6 +294,11 @@
             <a class="btn btn-primary" href="tel:+13402774771">Call or text (340) 277-4771</a>
             <a class="btn btn-outline" href="mailto:Stephen@ColdwellBankerVI.com?subject=${subject}">Email Stephen</a>
             <a class="btn btn-outline" href="/buy">Start a buyer inquiry</a>
+            <div class="like">
+              <h3>Get listings like this</h3>
+              <p>${esc(like.text)}</p>
+              <a class="btn btn-primary" href="${esc(like.url)}">Get new listings like this</a>
+            </div>
           </div></aside>
         </div>
         <div class="disclaimer">${disclaimerHTML(l, l.updated)}</div>`;
