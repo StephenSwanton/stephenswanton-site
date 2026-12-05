@@ -327,6 +327,7 @@
         store.set({ firstName: v.firstName, lastName: v.lastName, email: v.email, phone: v.phone });
         document.getElementById("save-when").textContent = FREQ_TEXT[v.freq] || FREQ_TEXT.asap;
         stepForm.hidden = true; stepDone.hidden = false;
+        window.gtag?.("event", "generate_lead", { lead_type: "saved_search" });
       } catch (ex) { fail(ex.message); }
       finally { submit.disabled = false; submit.textContent = "Save search"; }
     });

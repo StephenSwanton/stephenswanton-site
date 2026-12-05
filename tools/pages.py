@@ -105,13 +105,17 @@ pages['listing']=page('listing','St. Croix Listing | Stephen Swanton','St. Croix
 pages['alerts']=page('alerts','Your Saved Searches | Stephen Swanton','Manage your St. Croix listing alerts from Stephen Swanton.','''
 <div class="page-head"><div class="wrap"><div class="eyebrow">Listing alerts</div><h1>Your saved searches</h1><p>Change how often you hear about new St.&nbsp;Croix listings, or stop an alert.</p></div></div>
 <main><section class="block"><div class="wrap" style="max-width:860px" id="alerts"><div class="empty">Loading your searches&hellip;</div></div></section></main>''',None,JS+'<script>SSListings.manage();</script>',index=False,canon=False)
+# Tells Google Analytics when an embedded HighLevel form is submitted (generate_lead key event).
+# On preview sites it also reports which messages the form sends, so the submit signal can be confirmed.
+def leadjs(kind):
+    return '<script>(function(){var sent=0,dbg=!/stephenswanton\\.realtor$/.test(location.hostname);addEventListener("message",function(e){if(e.origin!=="https://api.leadconnectorhq.com")return;var d=e.data;if(typeof d==="string"){if(d.indexOf("[iFrameSizer]")===0)return;try{d=JSON.parse(d)}catch(x){}}var t=Array.isArray(d)?String(d[0]):(d&&d.type)?String(d.type):String(d).slice(0,40);if(dbg)gtag("event","ghl_form_message",{msg_type:t,lead_type:"%s"});if(!sent&&t!=="fetch-sticky-contacts"&&/sticky|submit|success|thank/i.test(t)){sent=1;gtag("event","generate_lead",{lead_type:"%s"});}});})();</script>' % (kind,kind)
 def formpage(slug,title,desc,eyebrow,h1,lead,fn,active):
     return page(slug,title,desc,f'''
 <div class="page-head"><div class="wrap"><div class="eyebrow">{eyebrow}</div><h1>{h1}</h1><p>{lead}</p></div></div>
 <main><section class="block"><div class="wrap" style="max-width:860px">
 {form(fn)}
 <p class="sub" style="margin-top:18px">Prefer to talk? Call or text Stephen at <a href="tel:+13402774771">(340) 277-4771</a>.</p>
-</div></section></main>''',active)
+</div></section></main>''',active,leadjs({'buy':'buyer','sell':'seller','contact':'contact'}[slug]))
 pages['buy']=formpage('buy','Buy a Home or Land on St. Croix | Stephen Swanton','Tell Stephen Swanton what you are looking for on St. Croix, USVI: homes, condos, land, waterfront and commercial property.','Buying on St. Croix','Tell me what you are looking for','Share what matters to you, from property type and areas of the island to price range and timing, and Stephen will follow up personally within one business day.','buyer-inquiry.html','Buy')
 pages['sell']=formpage('sell','Sell Your St. Croix Property | Stephen Swanton','Thinking of selling a home, condo, land or commercial property on St. Croix, USVI? Request a consultation with Stephen Swanton, Coldwell Banker St. Croix Realty.','Selling on St. Croix','Thinking about selling?','Tell Stephen about your property and your timing. He will prepare a pricing review based on current St.&nbsp;Croix market data and follow up personally within one business day.','seller-inquiry.html','Sell')
 pages['contact']=formpage('contact','Contact Stephen Swanton | St. Croix Real Estate','Contact Stephen Swanton, REALTOR, Coldwell Banker St. Croix Realty, 5030 Anchor Way STE 12, Christiansted, VI. Call or text (340) 277-4771.','Contact','Let\'s talk','Questions about St.&nbsp;Croix real estate, a listing, or property management? Send a note and Stephen will reply within one business day.','contact.html','Contact')
