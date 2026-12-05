@@ -153,3 +153,17 @@ footer.site a{color:var(--white)}
 .empty .dym button{font:inherit;font-size:.92rem;padding:7px 14px;border:1px solid var(--cb-blue);background:var(--white);color:var(--cb-blue);border-radius:2px;cursor:pointer}
 .empty .dym button:hover{background:var(--cb-blue);color:var(--white)}
 .lgrid>.empty{grid-column:1/-1}
+.pref-form{display:flex;flex-direction:column;gap:12px}
+.pref-mode,.pref-opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--glacier);padding:14px 16px;cursor:pointer;background:var(--white)}
+.pref-mode{border-left:3px solid var(--cb-blue)}
+.pref-mode:has(input:checked){background:var(--icy);border-color:var(--cb-blue)}
+.pref-mode input,.pref-opt input{margin-top:4px;width:18px;height:18px;flex:0 0 18px;accent-color:var(--bright)}
+.pref-mode b,.pref-opt b{display:block;font-weight:500;color:var(--cb-blue)}
+.pref-mode small,.pref-opt small{display:block;color:var(--ink-soft);font-size:.9rem;margin-top:2px}
+.pref-list{display:flex;flex-direction:column;gap:8px;margin:-4px 0 4px 30px}
+.pref-list.off{opacity:.5}
+.pref-list.off .pref-opt{cursor:default}
+.pref-form .btn{align-self:flex-start;margin-top:4px}
+.pref-fine{font-size:.88rem;margin-top:6px}
+#pref-msg .notice{margin:0}
+@media (max-width:640px){.pref-list{margin-left:12px}}

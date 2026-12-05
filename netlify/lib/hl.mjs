@@ -72,3 +72,5 @@ export function sendEmail({ contactId, subject, html, emailTo }) {
   if (emailTo) body.emailTo = emailTo;
   return hl("POST", "/conversations/messages", body, "2021-04-15");
 }
+export const getContact = async (contactId) => (await hl("GET", `/contacts/${contactId}`)).contact || {};
+export const removeTags = (contactId, tags) => hl("DELETE", `/contacts/${contactId}/tags`, { tags });

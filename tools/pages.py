@@ -7,7 +7,8 @@ def form(fn):
     return s.replace('height:100%',f'height:{h}px')
 NAV=[('/','Home'),('/listings','Search Listings'),('/listings#rentals','Rentals'),('/buy','Buy'),('/sell','Sell'),('/blog','Blog'),('/contact','Contact')]
 # Runs before the Google tag: moves the email and token out of the address bar so they never reach Analytics.
-PRE={'alerts':'<script>window.SS_ALERT_QS=location.search;history.replaceState(null,"",location.pathname);</script>\n'}
+PRE={'alerts':'<script>window.SS_ALERT_QS=location.search;history.replaceState(null,"",location.pathname);</script>\n',
+     'preferences':'<script>window.SS_PREF_QS=location.search;history.replaceState(null,"",location.pathname);</script>\n'}
 def page(slug,title,desc,body,active=None,script='',index=True,canon=True):
     nav=''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if t==active else ""}>{t}</a></li>' for h,t in NAV)
     return f'''<!doctype html>
@@ -105,6 +106,47 @@ pages['listing']=page('listing','St. Croix Listing | Stephen Swanton','St. Croix
 pages['alerts']=page('alerts','Your Saved Searches | Stephen Swanton','Manage your St. Croix listing alerts from Stephen Swanton.','''
 <div class="page-head"><div class="wrap"><div class="eyebrow">Listing alerts</div><h1>Your saved searches</h1><p>Change how often you hear about new St.&nbsp;Croix listings, or stop an alert.</p></div></div>
 <main><section class="block"><div class="wrap" style="max-width:860px" id="alerts"><div class="empty">Loading your searches&hellip;</div></div></section></main>''',None,JS+'<script>SSListings.manage();</script>',index=False,canon=False)
+# Email preferences, opened from the "Choose what you hear from me" link in the email footer (?c={{contact.id}}).
+PREF_OPTS=[('market','Market reports for St.&nbsp;Croix and your area','Sales and price trends, including updates for your condo complex or neighborhood.'),
+ ('listings','New listings and price changes','New properties and price reductions as they come up.'),
+ ('owner','Owner updates and your home&rsquo;s value','A yearly value estimate and practical notes for St.&nbsp;Croix property owners.'),
+ ('personal','Personal notes and community events','Holiday notes and island events, a few times a year.')]
+PREF_HTML=''.join(f'<label class="pref-opt"><input type="checkbox" name="pref" value="{k}"><span><b>{t}</b><small>{d}</small></span></label>' for k,t,d in PREF_OPTS)
+PREF_JS=r"""<script>(function(){var box=document.getElementById("prefs"),f=document.getElementById("pref-form"),msg=document.getElementById("pref-msg"),c=new URLSearchParams(window.SS_PREF_QS||"").get("c")||"";
+function note(t,err){msg.innerHTML=t?'<div class="notice'+(err?' err':'')+'">'+t+'</div>':"";}
+function sync(){var some=f.mode.value==="some";f.querySelectorAll('input[name=pref]').forEach(function(i){i.disabled=!some;});f.querySelector(".pref-list").classList.toggle("off",!some);}
+function fail(t){box.innerHTML='<div class="empty">'+t+'</div>';}
+if(!c){fail('Please use the &ldquo;Choose what you hear from me&rdquo; link at the bottom of any of my emails, or call or text me at <a href="tel:+13402774771">(340)&nbsp;277-4771</a>.');return;}
+fetch("/api/preferences?c="+encodeURIComponent(c)).then(function(r){return r.json();}).then(function(d){
+ if(!d.ok){fail(d.error||"Something went wrong.");return;}
+ if(d.blocked){fail((d.firstName?d.firstName+", y":"Y")+'ou are currently unsubscribed from my emails, so nothing is being sent. If you would like to hear from me again, call or text me at <a href="tel:+13402774771">(340)&nbsp;277-4771</a>.');return;}
+ document.getElementById("pref-who").textContent=(d.firstName?d.firstName+", these":"These")+" settings are for "+d.email+".";
+ f.mode.value=d.mode;f.querySelectorAll('input[name=pref]').forEach(function(i){i.checked=d.prefs.indexOf(i.value)>-1;});
+ f.hidden=false;box.querySelector(".empty").remove();sync();
+}).catch(function(){fail("Something went wrong loading your settings. Please try again.");});
+f.addEventListener("change",function(e){if(e.target.name==="mode")sync();note("");});
+f.addEventListener("submit",function(e){e.preventDefault();var btn=f.querySelector("button");
+ var prefs=[].slice.call(f.querySelectorAll('input[name=pref]:checked')).map(function(i){return i.value;});
+ if(f.mode.value==="some"&&!prefs.length){note("Please pick at least one, so I know what is useful to you.",1);return;}
+ btn.disabled=true;btn.textContent="Saving…";
+ fetch("/api/preferences",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:c,mode:f.mode.value,prefs:prefs})}).then(function(r){return r.json();}).then(function(d){
+  if(d.ok){note("Thank you. Your choices are saved, and you can change them anytime from the link in my emails.");if(window.gtag)gtag("event","email_preferences_saved",{pref_mode:d.mode});}else note(d.error||"Something went wrong.",1);
+ }).catch(function(){note("Something went wrong saving your choices. Please try again.",1);}).then(function(){btn.disabled=false;btn.textContent="Save my choices";});
+});})();</script>"""
+pages['preferences']=page('preferences','Email Preferences | Stephen Swanton','Choose which emails you receive from Stephen Swanton, Coldwell Banker St. Croix Realty.',f'''
+<div class="page-head"><div class="wrap"><div class="eyebrow">Email preferences</div><h1>Choose what you hear from me</h1><p>I would rather send you less than lose touch. Pick what is useful to you, and change it anytime from the link at the bottom of my emails.</p></div></div>
+<main><section class="block"><div class="wrap" style="max-width:760px" id="prefs">
+<div class="empty">Loading your settings&hellip;</div>
+<form id="pref-form" class="pref-form" hidden>
+<p class="sub" id="pref-who"></p>
+<label class="pref-mode"><input type="radio" name="mode" value="all"><span><b>Everything I send</b><small>Market reports, new listings, owner updates and the occasional personal note.</small></span></label>
+<label class="pref-mode"><input type="radio" name="mode" value="some"><span><b>Only what I pick</b><small>Choose one or more:</small></span></label>
+<div class="pref-list">{PREF_HTML}</div>
+<div id="pref-msg"></div>
+<button type="submit" class="btn btn-primary">Save my choices</button>
+<p class="sub pref-fine">Emails about a purchase, sale or property I am handling for you always come through. Listing alerts from a saved search on this site are managed from the link in those alert emails.</p>
+</form>
+</div></section></main>''',None,PREF_JS,index=False,canon=False)
 # Tells Google Analytics when an embedded HighLevel form is submitted (generate_lead key event).
 # On preview sites it also reports which messages the form sends, so the submit signal can be confirmed.
 def leadjs(kind):
