@@ -167,3 +167,4 @@ footer.site a{color:var(--white)}
 .pref-fine{font-size:.88rem;margin-top:6px}
 #pref-msg .notice{margin:0}
 @media (max-width:640px){.pref-list{margin-left:12px}}
+.pref-form[hidden]{display:none}
