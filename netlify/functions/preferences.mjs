@@ -7,7 +7,7 @@ import { getContact, addTags, removeTags, addNote } from "../lib/hl.mjs";
 
 export const PREFS = {
   market: { tag: "pref: market reports", label: "Market reports for St. Croix and my area" },
-  listings: { tag: "pref: new listings", label: "New listings and price changes" },
+  listings: { tag: "pref: new listings", label: "My new listings" },
   owner: { tag: "pref: owner updates", label: "Owner updates and my home's value" },
   personal: { tag: "pref: personal notes", label: "Personal notes and community events, a few times a year" },
 };

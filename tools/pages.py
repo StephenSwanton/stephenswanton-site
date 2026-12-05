@@ -108,7 +108,7 @@ pages['alerts']=page('alerts','Your Saved Searches | Stephen Swanton','Manage yo
 <main><section class="block"><div class="wrap" style="max-width:860px" id="alerts"><div class="empty">Loading your searches&hellip;</div></div></section></main>''',None,JS+'<script>SSListings.manage();</script>',index=False,canon=False)
 # Email preferences, opened from the "Choose what you hear from me" link in the email footer (?c={{contact.id}}).
 PREF_OPTS=[('market','Market reports for St.&nbsp;Croix and your area','Sales and price trends, including updates for your condo complex or neighborhood.'),
- ('listings','New listings and price changes','New properties and price reductions as they come up.'),
+ ('listings','My new listings','Properties I am representing as they come on the market, and any price improvements.'),
  ('owner','Owner updates and your home&rsquo;s value','A yearly value estimate and practical notes for St.&nbsp;Croix property owners.'),
  ('personal','Personal notes and community events','Holiday notes and island events, a few times a year.')]
 PREF_HTML=''.join(f'<label class="pref-opt"><input type="checkbox" name="pref" value="{k}"><span><b>{t}</b><small>{d}</small></span></label>' for k,t,d in PREF_OPTS)
