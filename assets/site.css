@@ -43,7 +43,15 @@ section.block{padding:48px 0}
 /* Filters */
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--icy);padding:18px;border-top:3px solid var(--cb-blue);margin-bottom:22px}
 .filters label{display:flex;flex-direction:column;gap:4px;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--smoky);flex:1 1 150px}
-.filters label.kw{flex:2 1 280px}
+.filters .kw{display:flex;flex-direction:column;gap:4px;flex:2 1 280px;position:relative}
+.filters .kw>label{flex:none;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--smoky)}
+.kw-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--mist);background:var(--white);padding:4px 6px}
+.kw-box:focus-within{outline:2px solid var(--cb-blue);outline-offset:-1px}
+.filters .kw-box input[type=search]{border:0;padding:6px 4px;flex:1 1 140px;min-width:120px;width:auto;outline:none}
+.kw-chips{display:contents}
+.kw-chip{display:inline-flex;align-items:center;gap:4px;background:var(--icy);border:1px solid var(--mist);color:var(--ink);font-size:.88rem;padding:4px 4px 4px 9px;line-height:1.2}
+.kw-chip button{border:0;background:none;color:var(--smoky);font:inherit;font-size:1.05rem;line-height:1;padding:2px 5px;cursor:pointer}
+.kw-chip button:hover,.kw-chip button:focus-visible{color:var(--cb-blue)}
 .filters input[type=search]{font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--mist);background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0;width:100%}
 .filters select{font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--mist);background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0}
 .tabs{display:flex;gap:8px;margin-bottom:18px}
@@ -143,7 +151,6 @@ footer.site a{color:var(--white)}
 .linkish{background:none;border:0;color:var(--cb-blue);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 
 /* Keyword suggestions */
-.filters label.kw{position:relative}
 .kw-list{position:absolute;left:0;right:0;top:100%;z-index:30;list-style:none;background:var(--white);border:1px solid var(--mist);border-top:0;box-shadow:0 10px 24px rgba(10,23,48,.14);max-height:340px;overflow:auto;text-transform:none;letter-spacing:0}
 .kw-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 12px;cursor:pointer;font-size:.95rem;color:var(--ink)}
 .kw-list li[aria-selected=true],.kw-list li:hover{background:var(--icy)}

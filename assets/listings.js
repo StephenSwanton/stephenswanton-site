@@ -147,7 +147,7 @@
       .filter((x) => x[0] >= 0.6).sort((a, b) => b[0] - a[0] || ORDER[b[1].k] - ORDER[a[1].k])
       .filter((x, i, a) => a.findIndex((y) => y[1].key === x[1].key) === i).slice(0, 3).map((x) => x[1]);
   }
-  function suggest(input, kind, pick) {
+  function suggest(input, kind, pick, skip) {
     const ul = document.getElementById("kw-list");
     if (!ul) return;
     let items = [], active = -1;
@@ -169,7 +169,7 @@
       if (mine !== n) return;
       const same = list.filter((p) => p.key === norm(v)), exact = same.find((p) => p.k === "ce") || same[0];
       kind.value = exact ? exact.k : "";
-      items = rank(list, v).slice(0, 8); active = -1;
+      items = rank(list, v).filter((p) => !(skip && skip(p))).slice(0, 8); active = -1;
       if (document.activeElement === input) show();
     };
     input.addEventListener("input", update);
@@ -238,12 +238,41 @@
       } catch (e) { grid.innerHTML = `<div class="empty">${esc(e.message)}</div>`; count.textContent = ""; }
     }
     tabs.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; syncUI(); remember(); load(true); }));
-    form.addEventListener("change", (e) => { if (e.target.name === "q") return; remember(); load(true); });
-    let typing;
+    // Keyword box: free text, or up to MAX_PLACES estates and complexes picked from the suggestions.
+    // Picked places show as removable chips and travel in the hidden q field joined with "|".
+    const text = document.getElementById("kw-text"), chipsEl = document.getElementById("kw-chips");
     const kw = form.querySelector("[name=q]"), qk = form.querySelector("[name=qk]");
-    kw.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { remember(); load(true); }, 450); });
-    const pick = (p) => { kw.value = p.n; qk.value = p.k; clearTimeout(typing); remember(); load(true); };
-    suggest(kw, qk, pick);
+    const MAX_PLACES = 10, textKind = { value: "" };
+    let chips = [], typing;
+    const union = (ks) => { const all = ks.join(""); return (all.includes("c") ? "c" : "") + (all.includes("e") ? "e" : ""); };
+    const sync = () => {
+      if (chips.length) { kw.value = chips.map((c) => c.n).join("|"); qk.value = union(chips.map((c) => c.k)); }
+      else { kw.value = text.value.trim(); qk.value = textKind.value; }
+      chipsEl.innerHTML = chips.map((c, i) => `<span class="kw-chip">${esc(c.n)}<button type="button" data-i="${i}" aria-label="Remove ${esc(c.n)}">&times;</button></span>`).join("");
+      text.disabled = chips.length >= MAX_PLACES;
+      text.placeholder = !chips.length ? "Address, estate, complex or MLS #" : text.disabled ? "Up to 10 places" : "Add another";
+    };
+    const refresh = () => { clearTimeout(typing); sync(); remember(); load(true); };
+    form.addEventListener("change", (e) => { if (e.target === text) return; remember(); load(true); });
+    text.addEventListener("input", () => {
+      if (chips.length) return; // with places picked, typing only looks for another place to add
+      clearTimeout(typing); typing = setTimeout(refresh, 450);
+    });
+    text.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !text.value && chips.length) { chips.pop(); refresh(); }
+    });
+    text.addEventListener("blur", () => setTimeout(() => { if (chips.length && document.activeElement !== text) text.value = ""; }, 150));
+    chipsEl.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-i]");
+      if (!b) return;
+      chips.splice(+b.dataset.i, 1); refresh(); text.focus();
+    });
+    const pick = (p) => {
+      if (chips.length >= MAX_PLACES) return;
+      if (!chips.some((c) => c.n === p.n)) chips.push({ n: p.n, k: p.k });
+      text.value = ""; textKind.value = ""; refresh(); text.focus();
+    };
+    suggest(text, textKind, pick, (p) => chips.some((c) => c.n === p.n));
     // No matches: offer the closest estate or complex names instead of a dead end.
     let nearby = [];
     grid.addEventListener("click", (e) => { const b = e.target.closest(".dym button"); if (b && nearby[+b.dataset.i]) pick(nearby[+b.dataset.i]); });
@@ -258,7 +287,10 @@
     }
     more.querySelector("button").addEventListener("click", () => { page++; load(false); });
     window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); load(true); });
-    syncUI(); restore(); load(true);
+    syncUI(); restore();
+    if (kw.value && qk.value) chips = kw.value.split("|").map((n) => n.trim()).filter(Boolean).slice(0, MAX_PLACES).map((n) => ({ n, k: qk.value }));
+    else { text.value = kw.value; textKind.value = ""; }
+    sync(); load(true);
     saveDialog(() => ({ mode, form }));
     // Arriving from a listing's "Get listings like this" link: the filters are already set to match it and
     // the alert form opens. The note behind it explains how to adjust the search after "Change search".
@@ -280,8 +312,8 @@
     if (min && max) parts.push(`${min} to ${max}`); else if (min) parts.push(`${min} and up`); else if (max) parts.push(`Up to ${max}`);
     if (pick("beds")) parts.push(`${pick("beds")} beds`);
     if (pick("baths")) parts.push(`${pick("baths")} baths`);
-    const q = form.querySelector("[name=q]").value.trim();
-    if (q) parts.push(`"${q}"`);
+    const q = form.querySelector("[name=q]").value.trim(), qk = form.querySelector("[name=qk]").value;
+    if (q) parts.push(qk ? q.split("|").filter(Boolean).join(" and ") : `"${q}"`);
     return parts.join(" · ");
   }
   function saveDialog(current) {
