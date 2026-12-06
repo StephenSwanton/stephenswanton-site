@@ -54,12 +54,16 @@ const clean = (v) => String(v || "").replace(/[’']/g, "*").replace(/[^A-Za-z0-
 
 // Keyword: MLS number, a place picked from the suggestion list (exact estate and/or condo complex),
 // or free text matched against the address, subdivision and condo name.
+// Up to MAX_PLACES picked places per link (joined with "|"); free-text keywords stay at 60 characters.
+export const MAX_PLACES = 10;
+const qLimit = (kind) => (/^(c|e|ce)$/.test(kind || "") ? 61 * MAX_PLACES : 60);
+
 function keyword(raw, kind) {
-  const q = String(raw || "").trim().slice(0, 60);
+  const q = String(raw || "").trim().slice(0, qLimit(kind));
   if (!q) return null;
   if (/^\d{2}-\d{1,5}$/.test(q)) return `ListingId Eq '${q}'`;
   // Several picked places can be joined with "|" (e.g. "Shoys (The)|Anna's Hope") for links that cover neighboring estates.
-  const names = q.split("|").map(clean).filter(Boolean).slice(0, 4);
+  const names = q.split("|").map(clean).filter(Boolean).slice(0, MAX_PLACES);
   if (names.length && /^(c|e|ce)$/.test(kind || "")) {
     const or = [];
     for (const name of names) {
@@ -82,9 +86,9 @@ export function normalize(input = {}) {
   const area = get("area");
   if (REGIONS[area]) c.area = area;
   for (const k of ["min", "max", "beds", "baths"]) { const v = num(get(k)); if (v) c[k] = v; }
-  const q = String(get("q") || "").trim().slice(0, 60);
-  if (q) c.q = q;
   const qk = get("qk");
+  const q = String(get("q") || "").trim().slice(0, qLimit(qk));
+  if (q) c.q = q;
   if (q && /^(c|e|ce)$/.test(qk || "")) c.qk = qk;
   return c;
 }
@@ -119,7 +123,7 @@ export function describe(c) {
   else if (c.max) parts.push(`Up to ${short(c.max)}${per}`);
   if (c.beds) parts.push(`${c.beds}+ beds`);
   if (c.baths) parts.push(`${c.baths}+ baths`);
-  if (c.q) parts.push(c.qk ? c.q.split("|").join(" and ") : `"${c.q}"`);
+  if (c.q) parts.push(c.qk ? c.q.split("|").filter((s) => s.trim()).slice(0, MAX_PLACES).join(" and ") : `"${c.q}"`);
   return parts.join(" · ");
 }
 
