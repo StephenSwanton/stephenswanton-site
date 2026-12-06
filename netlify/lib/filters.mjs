@@ -50,7 +50,7 @@ const COMBO = { AC: ["A1", "C1"] };
 
 // Words that describe every listing on the site, so they narrow nothing on their own ("St. Croix", "STX", ZIP codes).
 const ISLAND = /\b(?:st\.?|saint)\s*croix\b|\bstx\b|\bu\.?s\.?v\.?i\.?\b|\bvirgin islands\b|\bvi\b|\b008[245]\d\b/gi;
-const clean = (v) => String(v || "").replace(/[’']/g, "*").replace(/[^A-Za-z0-9 .,#&*-]/g, "").replace(/\s+/g, " ").trim();
+const clean = (v) => String(v || "").replace(/[’']/g, "*").replace(/[^A-Za-z0-9 .,#&*()-]/g, "").replace(/\s+/g, " ").trim();
 
 // Keyword: MLS number, a place picked from the suggestion list (exact estate and/or condo complex),
 // or free text matched against the address, subdivision and condo name.
@@ -58,11 +58,14 @@ function keyword(raw, kind) {
   const q = String(raw || "").trim().slice(0, 60);
   if (!q) return null;
   if (/^\d{2}-\d{1,5}$/.test(q)) return `ListingId Eq '${q}'`;
-  const name = clean(q);
-  if (name && /^(c|e|ce)$/.test(kind || "")) {
+  // Several picked places can be joined with "|" (e.g. "Shoys (The)|Anna's Hope") for links that cover neighboring estates.
+  const names = q.split("|").map(clean).filter(Boolean).slice(0, 4);
+  if (names.length && /^(c|e|ce)$/.test(kind || "")) {
     const or = [];
-    if (kind.includes("c")) or.push(`StreetAdditionalInfo Eq '${name}'`, `SubdivisionName Eq '${name}'`);
-    if (kind.includes("e")) or.push(`StreetName Eq '${name}'`, `StreetName Eq '${name} *'`);
+    for (const name of names) {
+      if (kind.includes("c")) or.push(`StreetAdditionalInfo Eq '${name}'`, `SubdivisionName Eq '${name}'`);
+      if (kind.includes("e")) or.push(`StreetName Eq '${name}'`, `StreetName Eq '${name} *'`);
+    }
     return `(${or.join(" Or ")})`;
   }
   const safe = clean(q.replace(ISLAND, " ")).replace(/^[\s.,-]+|[\s.,-]+$/g, "");
@@ -116,7 +119,7 @@ export function describe(c) {
   else if (c.max) parts.push(`Up to ${short(c.max)}${per}`);
   if (c.beds) parts.push(`${c.beds}+ beds`);
   if (c.baths) parts.push(`${c.baths}+ baths`);
-  if (c.q) parts.push(`"${c.q}"`);
+  if (c.q) parts.push(c.qk ? c.q.split("|").join(" and ") : `"${c.q}"`);
   return parts.join(" · ");
 }
 
