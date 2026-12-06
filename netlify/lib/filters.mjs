@@ -19,6 +19,17 @@ export const REGIONS = {
   "west-end": { label: "West End", clauses: () => [any(["*WE", "*NA"])] },
   christiansted: { label: "Christiansted area", clauses: () => [any(["*CH", "*CO", "La Grande Princesse*"])] },
   frederiksted: { label: "Frederiksted", clauses: () => [any(["*FR", "*STED"])] },
+  // Single quarters, for narrower searches (anniversary email links and the "By quarter" choices).
+  "east-end-a": { label: "East End A", clauses: () => [any(["*EA", "Southgate"])] },
+  "east-end-b": { label: "East End B", clauses: () => [any(["*EB"])] },
+  "northside-a": { label: "Northside A", clauses: () => [any(["*NA"])] },
+  "northside-b": { label: "Northside B", clauses: () => [any(["*NB"])] },
+  queen: { label: "Queen Quarter", clauses: () => [any(["*QU"]), ...not(["La Grande Princesse*"])] },
+  king: { label: "King Quarter", clauses: () => [any(["*KI"])] },
+  prince: { label: "Prince Quarter", clauses: () => [any(["*PR"])] },
+  company: { label: "Company Quarter", clauses: () => [any(["*CO"])] },
+  "west-end-quarter": { label: "West End Quarter", clauses: () => [any(["*WE"])] },
+  "christiansted-town": { label: "Christiansted town", clauses: () => [any(["*CH"])] },
 };
 // The region a listing sits in, from its MLS "Estate" (StreetName) value, using the same rules as REGIONS.
 export function regionOf(street) {
@@ -33,23 +44,32 @@ export function regionOf(street) {
   if (/(FR|STED)$/.test(s)) return "frederiksted";
   return null;
 }
-export const TYPES = { A1: "Homes", B1: "Condos", C1: "Land", D1: "Commercial" };
+export const TYPES = { A1: "Homes", B1: "Condos", C1: "Land", D1: "Commercial", AC: "Homes and land" };
+// Search types that cover more than one MLS property type.
+const COMBO = { AC: ["A1", "C1"] };
 
 // Words that describe every listing on the site, so they narrow nothing on their own ("St. Croix", "STX", ZIP codes).
 const ISLAND = /\b(?:st\.?|saint)\s*croix\b|\bstx\b|\bu\.?s\.?v\.?i\.?\b|\bvirgin islands\b|\bvi\b|\b008[245]\d\b/gi;
-const clean = (v) => String(v || "").replace(/[’']/g, "*").replace(/[^A-Za-z0-9 .,#&*-]/g, "").replace(/\s+/g, " ").trim();
+const clean = (v) => String(v || "").replace(/[’']/g, "*").replace(/[^A-Za-z0-9 .,#&*()-]/g, "").replace(/\s+/g, " ").trim();
 
 // Keyword: MLS number, a place picked from the suggestion list (exact estate and/or condo complex),
 // or free text matched against the address, subdivision and condo name.
+// Up to MAX_PLACES picked places per link (joined with "|"); free-text keywords stay at 60 characters.
+export const MAX_PLACES = 10;
+const qLimit = (kind) => (/^(c|e|ce)$/.test(kind || "") ? 61 * MAX_PLACES : 60);
+
 function keyword(raw, kind) {
-  const q = String(raw || "").trim().slice(0, 60);
+  const q = String(raw || "").trim().slice(0, qLimit(kind));
   if (!q) return null;
   if (/^\d{2}-\d{1,5}$/.test(q)) return `ListingId Eq '${q}'`;
-  const name = clean(q);
-  if (name && /^(c|e|ce)$/.test(kind || "")) {
+  // Several picked places can be joined with "|" (e.g. "Shoys (The)|Anna's Hope") for links that cover neighboring estates.
+  const names = q.split("|").map(clean).filter(Boolean).slice(0, MAX_PLACES);
+  if (names.length && /^(c|e|ce)$/.test(kind || "")) {
     const or = [];
-    if (kind.includes("c")) or.push(`StreetAdditionalInfo Eq '${name}'`, `SubdivisionName Eq '${name}'`);
-    if (kind.includes("e")) or.push(`StreetName Eq '${name}'`, `StreetName Eq '${name} *'`);
+    for (const name of names) {
+      if (kind.includes("c")) or.push(`StreetAdditionalInfo Eq '${name}'`, `SubdivisionName Eq '${name}'`);
+      if (kind.includes("e")) or.push(`StreetName Eq '${name}'`, `StreetName Eq '${name} *'`);
+    }
     return `(${or.join(" Or ")})`;
   }
   const safe = clean(q.replace(ISLAND, " ")).replace(/^[\s.,-]+|[\s.,-]+$/g, "");
@@ -66,9 +86,9 @@ export function normalize(input = {}) {
   const area = get("area");
   if (REGIONS[area]) c.area = area;
   for (const k of ["min", "max", "beds", "baths"]) { const v = num(get(k)); if (v) c[k] = v; }
-  const q = String(get("q") || "").trim().slice(0, 60);
-  if (q) c.q = q;
   const qk = get("qk");
+  const q = String(get("q") || "").trim().slice(0, qLimit(qk));
+  if (q) c.q = q;
   if (q && /^(c|e|ce)$/.test(qk || "")) c.qk = qk;
   return c;
 }
@@ -78,6 +98,7 @@ export function searchClauses(c, { activeOnly = false } = {}) {
   const clauses = ["City Eq 'St. Croix'"];
   clauses.push(activeOnly ? "MlsStatus Eq 'Active'" : "(MlsStatus Eq 'Active' Or MlsStatus Eq 'Pending')");
   if (c.mode === "rent") clauses.push(`(${RENTAL_TYPES.map((t) => `PropertyType Eq '${t}'`).join(" Or ")})`);
+  else if (COMBO[c.type]) clauses.push(`(${COMBO[c.type].map((t) => `PropertyType Eq '${t}'`).join(" Or ")})`);
   else if (c.type) clauses.push(`PropertyType Eq '${c.type}'`);
   else for (const t of RENTAL_TYPES) clauses.push(`PropertyType Ne '${t}'`);
   if (c.min) clauses.push(`ListPrice Ge ${c.min}`);
@@ -102,7 +123,7 @@ export function describe(c) {
   else if (c.max) parts.push(`Up to ${short(c.max)}${per}`);
   if (c.beds) parts.push(`${c.beds}+ beds`);
   if (c.baths) parts.push(`${c.baths}+ baths`);
-  if (c.q) parts.push(`"${c.q}"`);
+  if (c.q) parts.push(c.qk ? c.q.split("|").filter((s) => s.trim()).slice(0, MAX_PLACES).join(" and ") : `"${c.q}"`);
   return parts.join(" · ");
 }
 
