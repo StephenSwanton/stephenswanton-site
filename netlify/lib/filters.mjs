@@ -33,7 +33,9 @@ export function regionOf(street) {
   if (/(FR|STED)$/.test(s)) return "frederiksted";
   return null;
 }
-export const TYPES = { A1: "Homes", B1: "Condos", C1: "Land", D1: "Commercial" };
+export const TYPES = { A1: "Homes", B1: "Condos", C1: "Land", D1: "Commercial", AC: "Homes and land" };
+// Search types that cover more than one MLS property type.
+const COMBO = { AC: ["A1", "C1"] };
 
 // Words that describe every listing on the site, so they narrow nothing on their own ("St. Croix", "STX", ZIP codes).
 const ISLAND = /\b(?:st\.?|saint)\s*croix\b|\bstx\b|\bu\.?s\.?v\.?i\.?\b|\bvirgin islands\b|\bvi\b|\b008[245]\d\b/gi;
@@ -78,6 +80,7 @@ export function searchClauses(c, { activeOnly = false } = {}) {
   const clauses = ["City Eq 'St. Croix'"];
   clauses.push(activeOnly ? "MlsStatus Eq 'Active'" : "(MlsStatus Eq 'Active' Or MlsStatus Eq 'Pending')");
   if (c.mode === "rent") clauses.push(`(${RENTAL_TYPES.map((t) => `PropertyType Eq '${t}'`).join(" Or ")})`);
+  else if (COMBO[c.type]) clauses.push(`(${COMBO[c.type].map((t) => `PropertyType Eq '${t}'`).join(" Or ")})`);
   else if (c.type) clauses.push(`PropertyType Eq '${c.type}'`);
   else for (const t of RENTAL_TYPES) clauses.push(`PropertyType Ne '${t}'`);
   if (c.min) clauses.push(`ListPrice Ge ${c.min}`);
