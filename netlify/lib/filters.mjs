@@ -19,6 +19,17 @@ export const REGIONS = {
   "west-end": { label: "West End", clauses: () => [any(["*WE", "*NA"])] },
   christiansted: { label: "Christiansted area", clauses: () => [any(["*CH", "*CO", "La Grande Princesse*"])] },
   frederiksted: { label: "Frederiksted", clauses: () => [any(["*FR", "*STED"])] },
+  // Single quarters, for narrower searches (anniversary email links and the "By quarter" choices).
+  "east-end-a": { label: "East End A", clauses: () => [any(["*EA", "Southgate"])] },
+  "east-end-b": { label: "East End B", clauses: () => [any(["*EB"])] },
+  "northside-a": { label: "Northside A", clauses: () => [any(["*NA"])] },
+  "northside-b": { label: "Northside B", clauses: () => [any(["*NB"])] },
+  queen: { label: "Queen Quarter", clauses: () => [any(["*QU"]), ...not(["La Grande Princesse*"])] },
+  king: { label: "King Quarter", clauses: () => [any(["*KI"])] },
+  prince: { label: "Prince Quarter", clauses: () => [any(["*PR"])] },
+  company: { label: "Company Quarter", clauses: () => [any(["*CO"])] },
+  "west-end-quarter": { label: "West End Quarter", clauses: () => [any(["*WE"])] },
+  "christiansted-town": { label: "Christiansted town", clauses: () => [any(["*CH"])] },
 };
 // The region a listing sits in, from its MLS "Estate" (StreetName) value, using the same rules as REGIONS.
 export function regionOf(street) {
