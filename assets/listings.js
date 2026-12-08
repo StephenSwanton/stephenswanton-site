@@ -157,7 +157,7 @@
     };
     const close = () => { ul.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; };
     const show = () => {
-      ul.innerHTML = items.map((p, i) => `<li role="option" id="kw-${i}" aria-selected="${i === active}" data-i="${i}"><span>${hl(p.n, input.value.trim())}</span><small>${p.t ? "Town, all listings in town" : KIND[p.k] || ""}</small></li>`).join("");
+      ul.innerHTML = items.map((p, i) => `<li role="option" id="kw-${i}" aria-selected="${i === active}" data-i="${i}"><span>${hl(p.n, input.value.trim())}</span><small>${p.t ? esc(String(p.t === 1 ? "Town" : p.t)) : KIND[p.k] || ""}</small></li>`).join("");
       ul.hidden = !items.length; input.setAttribute("aria-expanded", String(!!items.length));
       if (active >= 0) { input.setAttribute("aria-activedescendant", "kw-" + active); ul.children[active]?.scrollIntoView({ block: "nearest" }); }
     };

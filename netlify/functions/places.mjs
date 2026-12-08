@@ -37,7 +37,7 @@ export default async () => {
     for (const r of rows) {
       const f = clean(r.StandardFields);
       const street = tidy(f.StreetName).toUpperCase();
-      if (/\sCH$/.test(street)) towns.Christiansted++;
+      if (/\s(CH|CO)$/.test(street) || street.startsWith("LA GRANDE PRINCESSE")) towns.Christiansted++;
       else if (/\s(FR|STED|F'STED)$/.test(street)) towns.Frederiksted++;
       add(estates, tidy(f.StreetName).replace(QUARTER, ""));
       if (f.PropertyType !== "B1") continue;
@@ -57,8 +57,9 @@ export default async () => {
     for (const [n, count] of Object.entries(towns)) {
       if (!count) continue;
       const same = list.find((p) => p.k === "e" && key(p.n) === key(n));
-      if (same) Object.assign(same, { n, t: 1, count });
-      else list.push({ n, k: "e", t: 1, count });
+      const t = n === "Christiansted" ? "Town and surrounding estates" : "Town";
+      if (same) Object.assign(same, { n, t, count });
+      else list.push({ n, k: "e", t, count });
     }
     list.sort((a, b) => a.n.localeCompare(b.n) || "c e ce".split(" ").indexOf(a.k) - "c e ce".split(" ").indexOf(b.k));
     return json({ places: list }, 200, 21600);

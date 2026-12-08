@@ -29,6 +29,7 @@ export const REGIONS = {
   prince: { label: "Prince Quarter", clauses: () => [any(["*PR"])] },
   company: { label: "Company Quarter", clauses: () => [any(["*CO"])] },
   "west-end-quarter": { label: "West End Quarter", clauses: () => [any(["*WE"])] },
+  // No longer in the Area list (the keyword box covers it); kept so older links still work.
   "christiansted-town": { label: "Christiansted town", clauses: () => [any(["*CH"])] },
 };
 // The region a listing sits in, from its MLS "Estate" (StreetName) value, using the same rules as REGIONS.
@@ -57,9 +58,10 @@ const clean = (v) => String(v || "").replace(/[’']/g, "*").replace(/[^A-Za-z0-
 // Up to MAX_PLACES picked places per link (joined with "|"); free-text keywords stay at 60 characters.
 export const MAX_PLACES = 10;
 // The two towns have no estate name of their own: in-town listings use the street ("Strand Street CH",
-// "King Street FR"), so a search for the town name matches every listing whose estate ends in the town code.
+// "King Street FR"). A search for the town name matches the same listings as that choice in the Area list:
+// Christiansted with the estates around it (Company Quarter), Frederiksted the town itself.
 const TOWNS = [
-  { re: /\bchris?tian?sted\b/i, name: "CHRISTIANSTED", codes: ["*CH"] },
+  { re: /\bchris?tian?sted\b/i, name: "CHRISTIANSTED", codes: ["*CH", "*CO", "La Grande Princesse*"] },
   { re: /\bfr?ed+e?ri(?:c?k)?sted\b|\bf\*?sted\b/i, name: "FREDERIKSTED", codes: ["*FR", "*STED"] },
 ];
 const townCodes = (text) => TOWNS.filter((t) => t.re.test(text)).flatMap((t) => t.codes.map((v) => `StreetName Eq '${v}'`));
