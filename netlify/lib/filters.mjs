@@ -56,6 +56,13 @@ const clean = (v) => String(v || "").replace(/[’']/g, "*").replace(/[^A-Za-z0-
 // or free text matched against the address, subdivision and condo name.
 // Up to MAX_PLACES picked places per link (joined with "|"); free-text keywords stay at 60 characters.
 export const MAX_PLACES = 10;
+// The two towns have no estate name of their own: in-town listings use the street ("Strand Street CH",
+// "King Street FR"), so a search for the town name matches every listing whose estate ends in the town code.
+const TOWNS = [
+  { re: /\bchris?tian?sted\b/i, name: "CHRISTIANSTED", codes: ["*CH"] },
+  { re: /\bfr?ed+e?ri(?:c?k)?sted\b|\bf\*?sted\b/i, name: "FREDERIKSTED", codes: ["*FR", "*STED"] },
+];
+const townCodes = (text) => TOWNS.filter((t) => t.re.test(text)).flatMap((t) => t.codes.map((v) => `StreetName Eq '${v}'`));
 const qLimit = (kind) => (/^(c|e|ce)$/.test(kind || "") ? 61 * MAX_PLACES : 60);
 
 function keyword(raw, kind) {
@@ -68,13 +75,19 @@ function keyword(raw, kind) {
     const or = [];
     for (const name of names) {
       if (kind.includes("c")) or.push(`StreetAdditionalInfo Eq '${name}'`, `SubdivisionName Eq '${name}'`);
-      if (kind.includes("e")) or.push(`StreetName Eq '${name}'`, `StreetName Eq '${name} *'`);
+      if (kind.includes("e")) or.push(`StreetName Eq '${name}'`, `StreetName Eq '${name} *'`, ...townCodes(name));
     }
     return `(${or.join(" Or ")})`;
   }
   const safe = clean(q.replace(ISLAND, " ")).replace(/^[\s.,-]+|[\s.,-]+$/g, "");
   if (safe.replace(/\*/g, "").length < 2) return null;
-  return `(UnparsedAddress Eq '*${safe}*' Or SubdivisionName Eq '*${safe}*' Or StreetAdditionalInfo Eq '*${safe}*')`;
+  const town = townCodes(safe);
+  // "Christiansted" alone means the whole town; with more words ("Christiansted condo"), the rest is matched as usual.
+  const rest = clean(TOWNS.reduce((t, x) => t.replace(new RegExp(x.re.source, "gi"), " "), safe)).replace(/^[\s.,-]+|[\s.,-]+$/g, "");
+  if (town.length && rest.replace(/\*/g, "").length < 2) return `(${town.join(" Or ")})`;
+  const text = town.length ? rest : safe;
+  const match = `UnparsedAddress Eq '*${text}*' Or SubdivisionName Eq '*${text}*' Or StreetAdditionalInfo Eq '*${text}*'`;
+  return town.length ? `(${town.join(" Or ")}) And (${match})` : `(${match})`;
 }
 
 // Keeps only recognized search fields, in a stable shape.

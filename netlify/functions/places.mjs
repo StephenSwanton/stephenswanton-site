@@ -33,8 +33,12 @@ export default async () => {
       p.count++;
       map.set(k, p);
     };
+    const towns = { Christiansted: 0, Frederiksted: 0 };
     for (const r of rows) {
       const f = clean(r.StandardFields);
+      const street = tidy(f.StreetName).toUpperCase();
+      if (/\sCH$/.test(street)) towns.Christiansted++;
+      else if (/\s(FR|STED|F'STED)$/.test(street)) towns.Frederiksted++;
       add(estates, tidy(f.StreetName).replace(QUARTER, ""));
       if (f.PropertyType !== "B1") continue;
       for (const c of new Set([tidy(f.StreetAdditionalInfo), tidy(f.SubdivisionName)].filter(Boolean))) add(complexes, c);
@@ -47,6 +51,14 @@ export default async () => {
       list.push({ n: p.n, k: "e", count: p.count });
       const c = complexes.get(k);
       if (c) list.push({ n: c.n, k: "ce", count: p.count + c.count });
+    }
+    // The towns, so typing "Christiansted" finds the in-town listings filed under street names.
+    // An estate already named for the town ("Christiansted CH") becomes the town entry, since picking it now matches the whole town.
+    for (const [n, count] of Object.entries(towns)) {
+      if (!count) continue;
+      const same = list.find((p) => p.k === "e" && key(p.n) === key(n));
+      if (same) Object.assign(same, { n, t: 1, count });
+      else list.push({ n, k: "e", t: 1, count });
     }
     list.sort((a, b) => a.n.localeCompare(b.n) || "c e ce".split(" ").indexOf(a.k) - "c e ce".split(" ").indexOf(b.k));
     return json({ places: list }, 200, 21600);
