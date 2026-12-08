@@ -8,7 +8,8 @@ const BASES = [
 ].filter(Boolean);
 
 export const AGENT_ID = process.env.SPARK_AGENT_ID || "20190326190452234227000000"; // Stephen Swanton
-export const RENTAL_TYPES = ["S", "T"];
+// S and T are residential rentals; U is a commercial or industrial lease (priced per month, so never "for sale").
+export const RENTAL_TYPES = ["S", "T", "U"];
 
 let workingBase = null;
 let systemCache = null;
