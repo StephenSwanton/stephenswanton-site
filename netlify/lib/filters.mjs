@@ -16,7 +16,8 @@ export const REGIONS = {
   "east-end": { label: "East End", clauses: () => [any(["*EA", "*EB", "Southgate"])] },
   "north-shore": { label: "North Shore", clauses: () => [any(["*NB"])] },
   "mid-island": { label: "Mid Island", clauses: () => [any(["*QU", "*KI", "*PR"]), ...not(["La Grande Princesse*"])] },
-  "west-end": { label: "West End", clauses: () => [any(["*WE", "*NA"])] },
+  // Frederiksted is its own choice too, but most buyers think of it as West End, so West End includes the town.
+  "west-end": { label: "West End", clauses: () => [any(["*WE", "*NA", "*FR", "*STED"])] },
   christiansted: { label: "Christiansted area", clauses: () => [any(["*CH", "*CO", "La Grande Princesse*"])] },
   frederiksted: { label: "Frederiksted", clauses: () => [any(["*FR", "*STED"])] },
   // Single quarters, for narrower searches (anniversary email links and the "By quarter" choices).
