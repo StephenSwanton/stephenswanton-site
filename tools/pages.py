@@ -9,7 +9,13 @@ NAV=[('/','Home'),('/listings','Search Listings'),('/listings#rentals','Rentals'
 # Runs before the Google tag: moves the email and token out of the address bar so they never reach Analytics.
 PRE={'alerts':'<script>window.SS_ALERT_QS=location.search;history.replaceState(null,"",location.pathname);</script>\n',
      'preferences':'<script>window.SS_PREF_QS=location.search;history.replaceState(null,"",location.pathname);</script>\n'}
+OG={'listings':'search'}
 def page(slug,title,desc,body,active=None,script='',index=True,canon=True):
+    img=f"https://stephenswanton.realtor/assets/social/{OG.get(slug,'default')}.jpg"
+    og=(f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="Stephen Swanton, Coldwell Banker St. Croix Realty">\n'
+        f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
+        + (f'<meta property="og:url" content="https://stephenswanton.realtor/{slug}">\n' if canon else '')
+        + f'<meta property="og:image" content="{img}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">')
     nav=''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if t==active else ""}>{t}</a></li>' for h,t in NAV)
     return f'''<!doctype html>
 <html lang="en">
@@ -23,6 +29,7 @@ def page(slug,title,desc,body,active=None,script='',index=True,canon=True):
 <meta name="description" content="{desc}">
 {f'<link rel="canonical" href="https://stephenswanton.realtor/{slug}">' if canon else ''}
 {'' if index else '<meta name="robots" content="noindex">'}
+{og}
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
