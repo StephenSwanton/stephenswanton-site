@@ -43,8 +43,8 @@ for p in posts:
 {p['body']}
 <p style="margin-top:34px"><a href="/blog">&larr; All posts</a></p>
 </div></section></main>'''
-    out = pages.page(f"blog/{p['slug']}", f"{p['title']} | Stephen Swanton", p['description'], body, 'Blog')
-    img = 'https://stephenswanton.realtor' + p.get('image', '/headshot.png')
+    out = pages.page(f"blog/{p['slug']}", f"{p['title']} | Stephen Swanton", p['description'], body, 'Blog', og_tags=False)
+    img = 'https://stephenswanton.realtor' + p.get('image', '/assets/social/default.jpg')
     og = (f'<meta property="og:type" content="article">\n<meta property="og:title" content="{html.escape(p["title"])}">\n'
           f'<meta property="og:description" content="{html.escape(p["description"])}">\n<meta property="og:url" content="https://stephenswanton.realtor/blog/{p["slug"]}">\n'
           f'<meta property="og:image" content="{img}">\n<meta name="twitter:card" content="summary_large_image">\n')
