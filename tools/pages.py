@@ -34,7 +34,7 @@ def page(slug,title,desc,body,active=None,script='',index=True,canon=True,og_tag
 <link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
-</head>
+{'<link rel="preload" href="/assets/listings.js" as="script">'+chr(10)+'<link rel="preconnect" href="https://cdn.resize.sparkplatform.com">'+chr(10) if 'listings.js' in script else ''}</head>
 <body>
 <header class="site"><div class="wrap">
   <div class="logo-zone"><a href="/"><img src="/cb-logo-white.png" width="1198" height="112" alt="Coldwell Banker St. Croix Realty"></a></div>
