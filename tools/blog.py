@@ -14,7 +14,7 @@ STYLE = '''<style>
 .events{display:grid;gap:14px;margin:22px 0 26px}.ev{display:flex;gap:18px;align-items:flex-start;padding:16px;background:var(--icy);border-left:3px solid var(--cb-blue)}
 .ev .d{flex:0 0 72px;text-align:center;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--smoky);line-height:1.3}.ev .d b{display:block;font-family:var(--display);font-size:1.15rem;font-weight:400;color:var(--cb-blue);letter-spacing:0;white-space:nowrap}
 .ev h3{font-size:1.15rem;color:var(--midnight);font-weight:400;margin-bottom:2px}.ev p{margin:0;font-size:.95rem}
-.meta{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--bright)}
+.meta{font-size:.9rem;color:var(--bright)}
 </style>'''
 
 posts = []

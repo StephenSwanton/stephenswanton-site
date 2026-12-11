@@ -1,12 +1,12 @@
-:root{--cb-blue:#012169;--midnight:#0A1730;--slate:#1B3C55;--smoky:#58718D;--mist:#BECAD7;--tide:#B8CFEA;--glacier:#DAE1E8;--icy:#F0F5FB;--celestial:#418FDE;--bright:#1F69FF;--ink:#000;--ink-soft:#3a4656;--white:#fff;--max:1240px;
-  --display:"Coldwell Sans",Roboto,system-ui,sans-serif;--body:Roboto,"Coldwell Sans",system-ui,sans-serif}
+:root{--cb-blue:#012169;--midnight:#0A1730;--slate:#1B3C55;--smoky:#58718D;--mist:#BECAD7;--tide:#B8CFEA;--glacier:#DAE1E8;--icy:#F0F5FB;--celestial:#418FDE;--bright:#1F69FF;--ink:#000;--ink-soft:#1B3C55;--white:#fff;--max:1240px;
+  --display:Roboto,system-ui,sans-serif;--body:Roboto,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--body);color:var(--ink);background:var(--white);line-height:1.6;font-size:17px}
 a{color:var(--cb-blue)}
 img{max-width:100%}
 h1,h2,h3{font-family:var(--display);font-weight:300;line-height:1.15;letter-spacing:-.015em}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
-.eyebrow{font-family:var(--display);font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;color:var(--celestial)}
+.eyebrow{font-family:var(--display);font-weight:500;font-size:.95rem;letter-spacing:0;color:var(--cb-blue)}
 header.site{background:var(--midnight)}
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:84px;flex-wrap:wrap}
 .logo-zone{padding:20px 0;display:flex}
@@ -17,7 +17,7 @@ nav.main a{color:var(--mist);text-decoration:none;font-size:.92rem;font-weight:5
 nav.main a:hover,nav.main a[aria-current]{color:var(--white)}
 @media (max-width:760px){nav.main{width:100%;padding-bottom:14px}nav.main ul{gap:16px}}
 .btn{display:inline-block;padding:12px 22px;border-radius:2px;font-family:var(--display);font-weight:500;text-decoration:none;font-size:.95rem;border:0;cursor:pointer}
-.btn-primary{background:var(--bright);color:var(--white)}.btn-primary:hover{background:#1755d6}
+.btn-primary{background:var(--bright);color:var(--white)}.btn-primary:hover{background:var(--cb-blue)}
 .btn-outline{border:1px solid var(--cb-blue);color:var(--cb-blue);background:transparent}.btn-outline:hover{background:var(--cb-blue);color:var(--white)}
 .page-head{background:linear-gradient(165deg,var(--midnight),var(--cb-blue));color:var(--white);padding:44px 0 40px}
 .page-head h1{font-size:clamp(2rem,4.5vw,3rem);margin:8px 0 6px}
