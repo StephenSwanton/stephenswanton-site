@@ -67,7 +67,7 @@
 <!-- Brand fonts, all self-hosted: Coldwell Sans (official CB Desk WOFF2, self-hosting confirmed by the broker)
      for headlines, subheads, navigation, buttons and labels; Roboto (Apache 2.0) for body copy. -->
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/hero/st-croix-coastline-640.webp 640w, /assets/hero/st-croix-coastline-800.webp 800w, /assets/hero/st-croix-coastline-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/hero/st-croix-coastline-640.webp 640w, /assets/hero/st-croix-coastline-960.webp 960w, /assets/hero/st-croix-coastline-1440.webp 1440w, /assets/hero/st-croix-coastline-2048.webp 2048w" imagesizes="100vw" fetchpriority="high">
 
 <style>
   @font-face{font-family:"Coldwell Sans";font-style:normal;font-weight:300;font-display:swap;src:url("/assets/fonts/coldwell-sans/ColdwellSans-Light.woff2") format("woff2")}
@@ -150,7 +150,7 @@
   .portrait img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
   .portrait .initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:300;font-size:5rem;color:var(--tide)}
   @media (max-width:820px){
-    .hero-photo{position:relative;aspect-ratio:1200/630}
+    .hero-photo{position:relative;aspect-ratio:1440/756}
     .hero-photo::after{background:linear-gradient(180deg,rgba(10,23,48,0) 55%,var(--midnight) 100%)}
     .hero .wrap{grid-template-columns:1fr;gap:36px;padding-top:8px;padding-bottom:56px}
     .portrait{max-width:280px}
@@ -274,8 +274,8 @@
 <main>
 <section class="hero" id="top" style="padding:0">
   <picture class="hero-photo">
-    <source type="image/webp" srcset="/assets/hero/st-croix-coastline-640.webp 640w, /assets/hero/st-croix-coastline-800.webp 800w, /assets/hero/st-croix-coastline-1200.webp 1200w" sizes="100vw">
-    <img src="/assets/hero/st-croix-coastline-1200.jpg" srcset="/assets/hero/st-croix-coastline-640.jpg 640w, /assets/hero/st-croix-coastline-800.jpg 800w, /assets/hero/st-croix-coastline-1200.jpg 1200w" sizes="100vw" width="1200" height="630" alt="" fetchpriority="high" decoding="async">
+    <source type="image/webp" srcset="/assets/hero/st-croix-coastline-640.webp 640w, /assets/hero/st-croix-coastline-960.webp 960w, /assets/hero/st-croix-coastline-1440.webp 1440w, /assets/hero/st-croix-coastline-2048.webp 2048w" sizes="100vw">
+    <img src="/assets/hero/st-croix-coastline-1440.jpg" srcset="/assets/hero/st-croix-coastline-960.jpg 960w, /assets/hero/st-croix-coastline-1440.jpg 1440w" sizes="100vw" width="1440" height="756" alt="" fetchpriority="high" decoding="async">
   </picture>
   <div class="wrap">
     <div>
