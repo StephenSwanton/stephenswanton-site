@@ -12,27 +12,39 @@ const not = (vals) => vals.map((v) => `StreetName Ne '${v}'`);
 // Company Quarter surrounds Christiansted on all sides, so it belongs with the Christiansted area
 // (Golden Rock, Orange Grove, Hermon Hill, La Grande Princesse, Gallows Bay side). La Grande Princesse
 // is split between Company and Queen in the MLS; both halves go with Christiansted.
+// Each region is a list of quarter codes, plus any estate patterns to leave out (codes match StreetName).
+const R = (label, codes, exclude = []) => ({ label, codes, exclude, clauses: () => [any(codes), ...not(exclude)] });
 export const REGIONS = {
-  "east-end": { label: "East End", clauses: () => [any(["*EA", "*EB", "Southgate"])] },
-  "north-shore": { label: "North Shore", clauses: () => [any(["*NB"])] },
-  "mid-island": { label: "Mid Island", clauses: () => [any(["*QU", "*KI", "*PR"]), ...not(["La Grande Princesse*"])] },
+  "east-end": R("East End", ["*EA", "*EB", "Southgate"]),
+  "north-shore": R("North Shore", ["*NB"]),
+  "mid-island": R("Mid Island", ["*QU", "*KI", "*PR"], ["La Grande Princesse*"]),
   // Frederiksted is its own choice too, but most buyers think of it as West End, so West End includes the town.
-  "west-end": { label: "West End", clauses: () => [any(["*WE", "*NA", "*FR", "*STED"])] },
-  christiansted: { label: "Christiansted area", clauses: () => [any(["*CH", "*CO", "La Grande Princesse*"])] },
-  frederiksted: { label: "Frederiksted", clauses: () => [any(["*FR", "*STED"])] },
+  "west-end": R("West End", ["*WE", "*NA", "*FR", "*STED"]),
+  christiansted: R("Christiansted area", ["*CH", "*CO", "La Grande Princesse*"]),
+  frederiksted: R("Frederiksted", ["*FR", "*STED"]),
   // Single quarters, for narrower searches (anniversary email links and the "By quarter" choices).
-  "east-end-a": { label: "East End A", clauses: () => [any(["*EA", "Southgate"])] },
-  "east-end-b": { label: "East End B", clauses: () => [any(["*EB"])] },
-  "northside-a": { label: "Northside A", clauses: () => [any(["*NA"])] },
-  "northside-b": { label: "Northside B", clauses: () => [any(["*NB"])] },
-  queen: { label: "Queen Quarter", clauses: () => [any(["*QU"]), ...not(["La Grande Princesse*"])] },
-  king: { label: "King Quarter", clauses: () => [any(["*KI"])] },
-  prince: { label: "Prince Quarter", clauses: () => [any(["*PR"])] },
-  company: { label: "Company Quarter", clauses: () => [any(["*CO"])] },
-  "west-end-quarter": { label: "West End Quarter", clauses: () => [any(["*WE"])] },
+  "east-end-a": R("East End A", ["*EA", "Southgate"]),
+  "east-end-b": R("East End B", ["*EB"]),
+  "northside-a": R("Northside A", ["*NA"]),
+  "northside-b": R("Northside B", ["*NB"]),
+  queen: R("Queen Quarter", ["*QU"], ["La Grande Princesse*"]),
+  king: R("King Quarter", ["*KI"]),
+  prince: R("Prince Quarter", ["*PR"]),
+  company: R("Company Quarter", ["*CO"]),
+  "west-end-quarter": R("West End Quarter", ["*WE"]),
   // No longer in the Area list (the keyword box covers it); kept so older links still work.
-  "christiansted-town": { label: "Christiansted town", clauses: () => [any(["*CH"])] },
+  "christiansted-town": R("Christiansted town", ["*CH"]),
 };
+// Several areas can be picked at once ("east-end,north-shore"); they combine as either/or.
+export const MAX_AREAS = 6;
+export const areaList = (v) => [...new Set(String(v || "").split(",").map((a) => a.trim()).filter((a) => REGIONS[a]))].slice(0, MAX_AREAS);
+// One MLS clause set for any number of areas: every quarter code from the picked areas, minus estates that
+// one area leaves out (La Grande Princesse is left out of Mid Island) unless another picked area includes them.
+function areaClauses(list) {
+  const codes = [...new Set(list.flatMap((a) => REGIONS[a].codes))];
+  const exclude = [...new Set(list.flatMap((a) => REGIONS[a].exclude))].filter((x) => !codes.includes(x));
+  return [any(codes), ...not(exclude)];
+}
 // The region a listing sits in, from its MLS "Estate" (StreetName) value, using the same rules as REGIONS.
 export function regionOf(street) {
   const s = String(street || "").trim().toUpperCase();
@@ -47,8 +59,11 @@ export function regionOf(street) {
   return null;
 }
 export const TYPES = { A1: "Homes", B1: "Condos", C1: "Land", D1: "Commercial", AC: "Homes and land" };
-// Search types that cover more than one MLS property type.
+// Search types that cover more than one MLS property type ("Homes and land" from older links).
 const COMBO = { AC: ["A1", "C1"] };
+// Several property types can be picked at once ("A1,B1"); they combine as either/or.
+export const typeList = (v) => [...new Set(String(v || "").split(",").map((t) => t.trim()).filter((t) => TYPES[t]))];
+const mlsTypes = (list) => [...new Set(list.flatMap((t) => COMBO[t] || [t]))];
 
 // Words that describe every listing on the site, so they narrow nothing on their own ("St. Croix", "STX", ZIP codes).
 const ISLAND = /\b(?:st\.?|saint)\s*croix\b|\bstx\b|\bu\.?s\.?v\.?i\.?\b|\bvirgin islands\b|\bvi\b|\b008[245]\d\b/gi;
@@ -97,10 +112,12 @@ function keyword(raw, kind) {
 export function normalize(input = {}) {
   const get = (k) => (typeof input.get === "function" ? input.get(k) : input[k]);
   const c = { mode: get("mode") === "rent" ? "rent" : "sale" };
-  const type = get("type");
-  if (c.mode === "sale" && TYPES[type]) c.type = type;
-  const area = get("area");
-  if (REGIONS[area]) c.area = area;
+  const types = typeList(get("type"));
+  if (c.mode === "sale" && types.length) c.type = types.join(",");
+  const areas = areaList(get("area"));
+  if (areas.length) c.area = areas.join(",");
+  // Rentals only: listings whose MLS "Pets Considered" answer is Yes.
+  if (c.mode === "rent" && /^(1|yes|true)$/i.test(String(get("pets") || ""))) c.pets = 1;
   for (const k of ["min", "max", "beds", "baths"]) { const v = num(get(k)); if (v) c[k] = v; }
   const qk = get("qk");
   const q = String(get("q") || "").trim().slice(0, qLimit(qk));
@@ -110,18 +127,22 @@ export function normalize(input = {}) {
 }
 
 // MLS filter clauses for a sale or rental search (Active and Pending, St. Croix only).
+// The MLS custom field for "Pets Considered" on residential rentals (Rental Info group).
+export const PETS_CLAUSE = `"Rental Info"."Pets Considered3" Eq 'Yes'`;
+
 export function searchClauses(c, { activeOnly = false } = {}) {
   const clauses = ["City Eq 'St. Croix'"];
   clauses.push(activeOnly ? "MlsStatus Eq 'Active'" : "(MlsStatus Eq 'Active' Or MlsStatus Eq 'Pending')");
   if (c.mode === "rent") clauses.push(`(${RENTAL_TYPES.map((t) => `PropertyType Eq '${t}'`).join(" Or ")})`);
-  else if (COMBO[c.type]) clauses.push(`(${COMBO[c.type].map((t) => `PropertyType Eq '${t}'`).join(" Or ")})`);
-  else if (c.type) clauses.push(`PropertyType Eq '${c.type}'`);
+  else if (c.type) { const t = mlsTypes(typeList(c.type)); clauses.push(t.length > 1 ? `(${t.map((x) => `PropertyType Eq '${x}'`).join(" Or ")})` : `PropertyType Eq '${t[0]}'`); }
   else for (const t of RENTAL_TYPES) clauses.push(`PropertyType Ne '${t}'`);
   if (c.min) clauses.push(`ListPrice Ge ${c.min}`);
   if (c.max) clauses.push(`ListPrice Le ${c.max}`);
   if (c.beds) clauses.push(`BedsTotal Ge ${c.beds}`);
   if (c.baths) clauses.push(`BathsTotal Ge ${c.baths}`);
-  if (c.area) clauses.push(...REGIONS[c.area].clauses());
+  const areas = areaList(c.area);
+  if (areas.length) clauses.push(...areaClauses(areas));
+  if (c.mode === "rent" && c.pets) clauses.push(PETS_CLAUSE);
   const kw = keyword(c.q, c.qk);
   if (kw) clauses.push(kw);
   return clauses;
@@ -131,8 +152,10 @@ const short = (v) => (v >= 1000000 ? "$" + +(v / 1000000).toFixed(2) + "M" : v >
 
 // Plain-English summary, e.g. "East End · Homes · $750K to $1.5M · 3+ beds".
 export function describe(c) {
-  const parts = [c.area ? REGIONS[c.area].label : "All of St. Croix"];
-  parts.push(c.mode === "rent" ? "Long-term rentals" : TYPES[c.type] || "All property types");
+  const parts = [];
+  const areas = areaList(c.area), types = typeList(c.type);
+  parts.push(areas.length ? areas.map((a) => REGIONS[a].label).join(" or ") : "All of St. Croix");
+  parts.push(c.mode === "rent" ? (c.pets ? "Long-term rentals, pets considered" : "Long-term rentals") : types.length ? types.map((t) => TYPES[t]).join(" or ") : "All property types");
   const per = c.mode === "rent" ? "/mo" : "";
   if (c.min && c.max) parts.push(`${short(c.min)} to ${short(c.max)}${per}`);
   else if (c.min) parts.push(`${short(c.min)}${per} and up`);
@@ -146,7 +169,7 @@ export function describe(c) {
 // Site link that reopens the same search.
 export function searchUrl(c, base = "https://stephenswanton.realtor") {
   const p = new URLSearchParams();
-  for (const k of ["q", "qk", "area", "type", "min", "max", "beds", "baths"]) if (c[k]) p.set(k, c[k]);
+  for (const k of ["q", "qk", "area", "type", "min", "max", "beds", "baths", "pets"]) if (c[k]) p.set(k, c[k]);
   const qs = p.toString();
   return `${base}/listings${qs ? "?" + qs : ""}${c.mode === "rent" ? "#rentals" : ""}`;
 }

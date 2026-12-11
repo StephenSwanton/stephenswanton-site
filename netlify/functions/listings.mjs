@@ -27,15 +27,17 @@ export default async (req) => {
   }
 
   try {
-    const d = await spark("/listings", {
+    const query = (select) => spark("/listings", {
       _filter: clauses.join(" And "),
-      _select: SELECT,
+      _select: select,
       _expand: "PrimaryPhoto",
       _orderby: mode === "featured" ? "-ListPrice" : SORTS[u.get("sort")] || SORTS.newest,
       _limit: String(limit),
       _page: String(page),
       _pagination: "1",
     });
+    // Rentals also ask for the MLS "Rental Info" fields (pets); if the feed refuses them, search without.
+    const d = mode === "rent" ? await query(SELECT + ',"Rental Info"').catch(() => query(SELECT)) : await query(SELECT);
     const mine = mode === "featured" ? new Set((d.Results || []).map((r) => r.Id)) : await myKeys();
     let results = (d.Results || []).map((r) => card(r, mine));
     if (mode === "featured") {
