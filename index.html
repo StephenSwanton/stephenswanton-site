@@ -64,13 +64,18 @@
 }
 </script>
 
-<!-- Brand fonts: Roboto is the approved secondary typeface. Coldwell Sans (the primary brand font) is added
-     only after Coldwell Banker confirms in writing that it may be self-hosted on this website. -->
-<!-- Roboto is self-hosted (Apache 2.0, from the Fontsource package) so text no longer waits on Google Fonts -->
+<!-- Brand fonts, all self-hosted: Coldwell Sans (official CB Desk WOFF2, self-hosting confirmed by the broker)
+     for headlines, subheads, navigation, buttons and labels; Roboto (Apache 2.0) for body copy. -->
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="preload" as="image" type="image/webp" imagesrcset="/assets/hero/st-croix-coastline-640.webp 640w, /assets/hero/st-croix-coastline-800.webp 800w, /assets/hero/st-croix-coastline-1200.webp 1200w" imagesizes="100vw" fetchpriority="high">
 
 <style>
+  @font-face{font-family:"Coldwell Sans";font-style:normal;font-weight:300;font-display:swap;src:url("/assets/fonts/coldwell-sans/ColdwellSans-Light.woff2") format("woff2")}
+  @font-face{font-family:"Coldwell Sans";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/coldwell-sans/ColdwellSans-Regular.woff2") format("woff2")}
+  @font-face{font-family:"Coldwell Sans";font-style:normal;font-weight:500;font-display:swap;src:url("/assets/fonts/coldwell-sans/ColdwellSans-Medium.woff2") format("woff2")}
+  /* Metric-matched fallbacks so text does not jump when the web fonts arrive */
+  @font-face{font-family:"Coldwell Sans Fallback";src:local("Arial"),local("Helvetica"),local("Liberation Sans");size-adjust:103.4%;ascent-override:88.2%;descent-override:27.1%;line-gap-override:0%}
+  @font-face{font-family:"Roboto Fallback";src:local("Arial"),local("Helvetica"),local("Liberation Sans");size-adjust:100.5%;ascent-override:92.4%;descent-override:24.3%;line-gap-override:0%}
   @font-face{font-family:"Roboto";font-style:normal;font-weight:300;font-display:swap;src:url("/assets/fonts/roboto/roboto-latin-300-normal.woff2") format("woff2")}
   @font-face{font-family:"Roboto";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/roboto/roboto-latin-400-normal.woff2") format("woff2")}
   @font-face{font-family:"Roboto";font-style:normal;font-weight:500;font-display:swap;src:url("/assets/fonts/roboto/roboto-latin-500-normal.woff2") format("woff2")}
@@ -92,8 +97,8 @@
     --ink-soft:#1B3C55;
     --white:#ffffff;
     --max:1080px;
-    --display:Roboto,system-ui,sans-serif;
-    --body:Roboto,system-ui,sans-serif;
+    --display:"Coldwell Sans","Coldwell Sans Fallback",sans-serif;
+    --body:Roboto,"Roboto Fallback",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -182,7 +187,7 @@
   .about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:52px}
   .about-grid p{margin-bottom:16px;font-weight:400}
   .facts{background:var(--icy);padding:30px;border-top:3px solid var(--cb-blue)}
-  .facts h3{font-size:1.25rem;margin-bottom:14px;color:var(--cb-blue);font-weight:400}
+  .facts h3{font-size:1.25rem;margin-bottom:14px;color:var(--cb-blue);font-weight:500}
   .facts ul{list-style:none}
   .facts li{padding:11px 0;border-bottom:1px solid var(--glacier);font-size:.95rem}
   .facts li:last-child{border-bottom:none}
@@ -214,7 +219,7 @@
   .community .section-head p{color:var(--mist)}
   .comm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
   .comm{padding:26px;border-top:1px solid var(--smoky)}
-  .comm h3{font-size:1.15rem;margin-bottom:8px;font-weight:400}
+  .comm h3{font-size:1.25rem;margin-bottom:8px;font-weight:500}
   .comm p{font-size:.95rem;color:var(--mist);font-weight:300}
   @media (max-width:820px){.comm-grid{grid-template-columns:1fr}}
 
@@ -445,7 +450,7 @@
 <footer>
   <div class="wrap">
     <div class="row">
-      <div>Stephen Swanton, REALTOR&reg; | Coldwell Banker St. Croix Realty</div>
+      <div>Stephen Swanton, REALTOR&reg; | Coldwell Banker St. Croix Realty | 5030 Anchor Way STE 12, Christiansted, VI 00820</div>
       <div><a href="/privacy" style="color:#fff">Privacy Policy</a> &nbsp;|&nbsp; <a href="/terms" style="color:#fff">Terms</a> &nbsp;|&nbsp; Equal Housing Opportunity</div>
     </div>
     <p class="legal">&copy;2026 Coldwell Banker. All Rights Reserved. Coldwell Banker and the Coldwell Banker logos are trademarks of Coldwell Banker Real Estate LLC. The Coldwell Banker&reg; System is comprised of company owned offices which are owned by a subsidiary of Anywhere Advisors LLC and franchised offices which are independently owned and operated. The Coldwell Banker System fully supports the principles of the Fair Housing Act and the Equal Opportunity Act.</p>
