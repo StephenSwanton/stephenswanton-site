@@ -6,7 +6,7 @@ spec = importlib.util.spec_from_file_location('pages', 'tools/pages.py'); pages 
 
 STYLE = '''<style>
 .post{max-width:760px}.post h2{font-size:1.45rem;color:var(--cb-blue);margin:30px 0 8px;font-weight:400}
-.post p{font-weight:300;margin-bottom:14px}.post .note{font-size:.8rem;color:var(--smoky);margin-top:30px}
+.post p{font-weight:400;margin-bottom:14px}.post .note{font-size:.8rem;color:var(--smoky);margin-top:30px}
 .post .btn{margin:6px 8px 6px 0}.byline{display:flex;gap:14px;align-items:center;margin:4px 0 26px;color:var(--ink-soft);font-size:.92rem}
 .byline img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top}
 .posts{display:grid;gap:22px;max-width:860px}.posts a{display:block;padding:22px;border:1px solid var(--glacier);border-top:3px solid var(--cb-blue);text-decoration:none;color:inherit}
@@ -37,7 +37,7 @@ for p in posts:
           "publisher": {"@type": "Person", "name": "Stephen Swanton"}}
     body = f'''{STYLE}
 <script type="application/ld+json">{json.dumps(ld)}</script>
-<div class="page-head"><div class="wrap"><div class="eyebrow">{html.escape(p['tag'])}</div><h1>{html.escape(p['title'])}</h1></div></div>
+<div class="page-head" role="region" aria-label="Introduction"><div class="wrap"><div class="eyebrow">{html.escape(p['tag'])}</div><h1>{html.escape(p['title'])}</h1></div></div>
 <main><section class="block"><div class="wrap post">
 <div class="byline"><img src="/headshot.png" alt="Stephen Swanton"><div>By <a href="/">Stephen Swanton</a>, REALTOR&reg;, Coldwell Banker St.&nbsp;Croix Realty<br>{nice(p['date'])}</div></div>
 {p['body']}
@@ -54,7 +54,7 @@ for p in posts:
 
 items = ''.join(f'''<a href="/blog/{p['slug']}"{' class="has-img"' if p.get('image') else ''}>{f'<img src="{p["image"]}" alt="{html.escape(p.get("imageAlt",""))}" loading="lazy">' if p.get('image') else ''}<div><div class="meta">{html.escape(p['tag'])} &middot; {nice(p['date'])}</div><h2>{html.escape(p['title'])}</h2><p>{html.escape(p['description'])}</p></div></a>''' for p in posts)
 body = f'''{STYLE}
-<div class="page-head"><div class="wrap"><div class="eyebrow">Stephen's blog</div><h1>St.&nbsp;Croix real estate and island life</h1><p>Monthly market updates from the MLS, guides for buyers and sellers, and what is happening around St.&nbsp;Croix, from Stephen Swanton, REALTOR&reg;.</p></div></div>
+<div class="page-head" role="region" aria-label="Introduction"><div class="wrap"><div class="eyebrow">Stephen's blog</div><h1>St.&nbsp;Croix real estate and island life</h1><p>Monthly market updates from the MLS, guides for buyers and sellers, and what is happening around St.&nbsp;Croix, from Stephen Swanton, REALTOR&reg;.</p></div></div>
 <main><section class="block"><div class="wrap"><div class="posts">{items or '<p class="sub">The first posts are on the way. Check back soon.</p>'}</div></div></section></main>'''
 open('blog/index.html', 'w').write(re.sub(r'\n\n+', '\n', pages.page('blog', 'Blog: St. Croix Real Estate and Island Life | Stephen Swanton', 'St. Croix, USVI real estate market updates, buyer and seller guides, and island events from Stephen Swanton, Coldwell Banker St. Croix Realty.', body, 'Blog')))
 

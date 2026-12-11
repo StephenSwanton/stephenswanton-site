@@ -19,14 +19,13 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <div class="logo-zone"><a href="/"><img src="/cb-logo-white.png" alt="Coldwell Banker St. Croix Realty"></a></div>
-  <nav class="main" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/listings">Search Listings</a></li><li><a href="/listings#rentals">Rentals</a></li><li><a href="/buy">Buy</a></li><li><a href="/sell">Sell</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+  <div class="logo-zone"><a href="/"><img src="/cb-logo-white.png" width="1198" height="112" alt="Coldwell Banker St. Croix Realty"></a></div>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Menu</button>
+  <nav class="main" id="site-nav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/listings">Search Listings</a></li><li><a href="/listings#rentals">Rentals</a></li><li><a href="/buy">Buy</a></li><li><a href="/sell">Sell</a></li><li><a href="/blog">Blog</a></li><li><a href="/contact">Contact</a></li></ul></nav>
 </div></header>
 <main><section class="block"><div class="wrap" id="listing"><div class="gallery"><div class="main"></div></div></div></section></main>
 <footer class="site"><div class="wrap">
@@ -34,6 +33,7 @@
   <div><a href="/privacy">Privacy Policy</a> &nbsp;|&nbsp; <a href="/terms">Terms</a> &nbsp;|&nbsp; Equal Housing Opportunity</div></div>
   <p>&copy;2026 Coldwell Banker. All Rights Reserved. Coldwell Banker and the Coldwell Banker logos are trademarks of Coldwell Banker Real Estate LLC. The Coldwell Banker&reg; System is comprised of company owned offices which are owned by a subsidiary of Anywhere Advisors LLC and franchised offices which are independently owned and operated. The Coldwell Banker System fully supports the principles of the Fair Housing Act and the Equal Opportunity Act.</p>
 </div></footer>
+<script src="/assets/menu.js" defer></script>
 <script src="/assets/listings.js"></script><script>SSListings.detail();</script>
 </body>
 </html>
