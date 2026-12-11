@@ -33,14 +33,13 @@ def page(slug,title,desc,body,active=None,script='',index=True,canon=True,og_tag
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-</head>
+{'<link rel="preload" href="/assets/listings.js" as="script">'+chr(10)+'<link rel="preconnect" href="https://cdn.resize.sparkplatform.com">'+chr(10) if 'listings.js' in script else ''}</head>
 <body>
 <header class="site"><div class="wrap">
-  <div class="logo-zone"><a href="/"><img src="/cb-logo-white.png" alt="Coldwell Banker St. Croix Realty"></a></div>
-  <nav class="main" aria-label="Main"><ul>{nav}</ul></nav>
+  <div class="logo-zone"><a href="/"><img src="/cb-logo-white.png" width="1198" height="112" alt="Coldwell Banker St. Croix Realty"></a></div>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Menu</button>
+  <nav class="main" id="site-nav" aria-label="Main"><ul>{nav}</ul></nav>
 </div></header>
 {body}
 <footer class="site"><div class="wrap">
@@ -48,6 +47,7 @@ def page(slug,title,desc,body,active=None,script='',index=True,canon=True,og_tag
   <div><a href="/privacy">Privacy Policy</a> &nbsp;|&nbsp; <a href="/terms">Terms</a> &nbsp;|&nbsp; Equal Housing Opportunity</div></div>
   <p>&copy;2026 Coldwell Banker. All Rights Reserved. Coldwell Banker and the Coldwell Banker logos are trademarks of Coldwell Banker Real Estate LLC. The Coldwell Banker&reg; System is comprised of company owned offices which are owned by a subsidiary of Anywhere Advisors LLC and franchised offices which are independently owned and operated. The Coldwell Banker System fully supports the principles of the Fair Housing Act and the Equal Opportunity Act.</p>
 </div></footer>
+<script src="/assets/menu.js" defer></script>
 {script}
 </body>
 </html>
@@ -55,7 +55,7 @@ def page(slug,title,desc,body,active=None,script='',index=True,canon=True,og_tag
 JS='<script src="/assets/listings.js"></script>'
 pages={}
 pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | Stephen Swanton','Search every St. Croix, USVI home, condo, land and commercial listing on the MLS, updated throughout the day, with Stephen Swanton of Coldwell Banker St. Croix Realty.',f'''
-<div class="page-head"><div class="wrap"><div class="eyebrow">St. Croix MLS search</div><h1>St.&nbsp;Croix property for sale and rent</h1><p>Every St. Croix listing on the MLS, updated throughout the day. Stephen can show you any property here, whichever brokerage has it listed.</p></div></div>
+<div class="page-head" role="region" aria-label="Introduction"><div class="wrap"><div class="eyebrow">St. Croix MLS search</div><h1>St.&nbsp;Croix property for sale and rent</h1><p>Every St. Croix listing on the MLS, updated throughout the day. Stephen can show you any property here, whichever brokerage has it listed.</p></div></div>
 <main>
 <section class="block" id="featured-block" style="padding-bottom:28px"><div class="wrap">
   <h2>Stephen's listings</h2><p class="sub">Properties Stephen currently represents on St.&nbsp;Croix. Scroll sideways to see them all.</p>
@@ -111,7 +111,7 @@ pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | S
 </dialog>''','Search Listings',JS+'<script>SSListings.featured(document.getElementById("featured"),25);SSListings.search();</script>')
 pages['listing']=page('listing','St. Croix Listing | Stephen Swanton','St. Croix, USVI property details from the MLS, presented by Stephen Swanton, Coldwell Banker St. Croix Realty.','<main><section class="block"><div class="wrap" id="listing"><div class="gallery"><div class="main"></div></div></div></section></main>',None,JS+'<script>SSListings.detail();</script>',canon=False)
 pages['alerts']=page('alerts','Your Saved Searches | Stephen Swanton','Manage your St. Croix listing alerts from Stephen Swanton.','''
-<div class="page-head"><div class="wrap"><div class="eyebrow">Listing alerts</div><h1>Your saved searches</h1><p>Change how often you hear about new St.&nbsp;Croix listings, or stop an alert.</p></div></div>
+<div class="page-head" role="region" aria-label="Introduction"><div class="wrap"><div class="eyebrow">Listing alerts</div><h1>Your saved searches</h1><p>Change how often you hear about new St.&nbsp;Croix listings, or stop an alert.</p></div></div>
 <main><section class="block"><div class="wrap" style="max-width:860px" id="alerts"><div class="empty">Loading your searches&hellip;</div></div></section></main>''',None,JS+'<script>SSListings.manage();</script>',index=False,canon=False)
 # Email preferences, opened from the "Choose what you hear from me" link in the email footer (?c={{contact.id}}).
 PREF_OPTS=[('market','Market reports for St.&nbsp;Croix and your area','Sales and price trends, including updates for your condo complex or neighborhood.'),
@@ -141,7 +141,7 @@ f.addEventListener("submit",function(e){e.preventDefault();var btn=f.querySelect
  }).catch(function(){note("Something went wrong saving your choices. Please try again.",1);}).then(function(){btn.disabled=false;btn.textContent="Save my choices";});
 });})();</script>"""
 pages['preferences']=page('preferences','Email Preferences | Stephen Swanton','Choose which emails you receive from Stephen Swanton, Coldwell Banker St. Croix Realty.',f'''
-<div class="page-head"><div class="wrap"><div class="eyebrow">Email preferences</div><h1>Choose what you hear from me</h1><p>I would rather send you less than lose touch. Pick what is useful to you, and change it anytime from the link at the bottom of my emails.</p></div></div>
+<div class="page-head" role="region" aria-label="Introduction"><div class="wrap"><div class="eyebrow">Email preferences</div><h1>Choose what you hear from me</h1><p>I would rather send you less than lose touch. Pick what is useful to you, and change it anytime from the link at the bottom of my emails.</p></div></div>
 <main><section class="block"><div class="wrap" style="max-width:760px" id="prefs">
 <div class="empty">Loading your settings&hellip;</div>
 <form id="pref-form" class="pref-form" hidden>
@@ -160,7 +160,7 @@ def leadjs(kind):
     return '<script>(function(){var sent=0,dbg=!/stephenswanton\\.realtor$/.test(location.hostname);addEventListener("message",function(e){if(e.origin!=="https://api.leadconnectorhq.com")return;var d=e.data;if(typeof d==="string"){if(d.indexOf("[iFrameSizer]")===0)return;try{d=JSON.parse(d)}catch(x){}}var t=Array.isArray(d)?String(d[0]):(d&&d.type)?String(d.type):String(d).slice(0,40);if(dbg)gtag("event","ghl_form_message",{msg_type:t,lead_type:"%s"});if(!sent&&t!=="fetch-sticky-contacts"&&/sticky|submit|success|thank/i.test(t)){sent=1;gtag("event","generate_lead",{lead_type:"%s"});}});})();</script>' % (kind,kind)
 def formpage(slug,title,desc,eyebrow,h1,lead,fn,active):
     return page(slug,title,desc,f'''
-<div class="page-head"><div class="wrap"><div class="eyebrow">{eyebrow}</div><h1>{h1}</h1><p>{lead}</p></div></div>
+<div class="page-head" role="region" aria-label="Introduction"><div class="wrap"><div class="eyebrow">{eyebrow}</div><h1>{h1}</h1><p>{lead}</p></div></div>
 <main><section class="block"><div class="wrap" style="max-width:860px">
 {form(fn)}
 <p class="sub" style="margin-top:18px">Prefer to talk? Call or text Stephen at <a href="tel:+13402774771">(340) 277-4771</a>.</p>

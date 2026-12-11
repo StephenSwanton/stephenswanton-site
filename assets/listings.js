@@ -73,7 +73,8 @@
     try {
       const d = await get("/api/listings?mode=featured");
       const list = d.results.slice(0, limit);
-      el.innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="empty">New listings coming soon.</div>`;
+      // The first featured photo is usually the largest thing on screen, so it loads right away instead of lazily.
+      el.innerHTML = list.length ? list.map(cardHTML).join("").replace('loading="lazy"', 'loading="eager" fetchpriority="high"') : `<div class="empty">New listings coming soon.</div>`;
       if (el.classList.contains("lrow")) scroller(el);
       const disc = document.querySelector("[data-featured-disclaimer]");
       if (disc) disc.innerHTML = disclaimerHTML(d, latest(list));

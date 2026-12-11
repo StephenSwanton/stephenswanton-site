@@ -64,17 +64,11 @@
 }
 </script>
 
-<!-- Brand fonts: Coldwell Sans is primary. Put the Coldwell Sans web font files (from the brand portal)
-     in a "fonts" folder next to this page and they load automatically. Roboto is the approved fallback. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<!-- Brand fonts (Coldwell Sans and Roboto) are self-hosted and declared in /assets/site.css -->
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/hero/st-croix-coastline-640.webp 640w, /assets/hero/st-croix-coastline-800.webp 800w, /assets/hero/st-croix-coastline-960.webp 960w, /assets/hero/st-croix-coastline-1440.webp 1440w, /assets/hero/st-croix-coastline-2048.webp 2048w" imagesizes="100vw" fetchpriority="high">
 
 <style>
-  @font-face{font-family:"Coldwell Sans";src:url("fonts/ColdwellSans-Light.woff2") format("woff2");font-weight:300;font-display:swap}
-  @font-face{font-family:"Coldwell Sans";src:url("fonts/ColdwellSans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-  @font-face{font-family:"Coldwell Sans";src:url("fonts/ColdwellSans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
 
   :root{
     /* Coldwell Banker brand palette, Identity Standards 09.2026 */
@@ -89,48 +83,67 @@
     --celestial:#418FDE;
     --bright:#1F69FF;
     --ink:#000000;
-    --ink-soft:#3a4656;
+    --ink-soft:#1B3C55;
     --white:#ffffff;
     --max:1080px;
-    --display:"Coldwell Sans",Roboto,system-ui,sans-serif;
-    --body:Roboto,"Coldwell Sans",system-ui,sans-serif;
+    --display:"Coldwell Sans","Coldwell Sans Fallback",sans-serif;
+    --body:Roboto,"Roboto Fallback",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{font-family:var(--body);font-weight:400;color:var(--ink);background:var(--white);line-height:1.65;font-size:17px}
-  h1,h2,h3{font-family:var(--display);font-weight:300;line-height:1.12;letter-spacing:-.015em}
+  h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.12;letter-spacing:-.015em}
   a{color:var(--cb-blue)}
   .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
-  .eyebrow{font-family:var(--display);font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:.78rem}
+  .eyebrow{font-family:var(--display);font-weight:500;font-size:.95rem;letter-spacing:0}
 
   /* Header with official logo. Logo area keeps clear space of half the logo height on all sides. */
   header.site{background:var(--midnight)}
   header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:88px}
   .logo-zone{padding:22px 22px 22px 0;display:flex;align-items:center;min-width:0;flex:0 1 auto}
   .logo-zone img{height:44px;width:auto;max-width:100%;display:block}
-  @media (max-width:760px){.logo-zone{padding:16px 0}.logo-zone img{height:auto;max-height:44px;width:100%}}
+  @media (max-width:760px){.logo-zone{padding:18px 0}.logo-zone img{height:auto;max-height:44px;width:100%}}
   .logo-fallback{display:none;color:var(--white);font-size:.9rem;letter-spacing:.04em}
   nav ul{display:flex;gap:24px;list-style:none}
-  nav ul a{color:var(--mist);text-decoration:none;font-size:.9rem;font-weight:500}
+  nav ul a{color:var(--mist);text-decoration:none;font-family:var(--display);font-size:.9375rem;font-weight:500}
   nav ul a:hover{color:var(--white)}
-  @media (max-width:760px){header.site .wrap{flex-wrap:wrap}nav{width:100%;padding-bottom:14px}nav ul{flex-wrap:wrap;gap:8px 16px}}
+  .menu-btn{display:none}
+  @media (max-width:980px){
+    header.site .wrap{flex-wrap:wrap;gap:0 16px;min-height:0}
+    .logo-zone{flex:1 1 0}
+    .menu-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:none;border:1px solid var(--tide);border-radius:2px;color:var(--white);font:500 .9375rem/1 var(--display);cursor:pointer}
+    .menu-btn svg{width:18px;height:18px}
+    nav{width:100%}
+    nav ul{display:none;flex-direction:column;gap:0;padding:4px 0 14px;border-top:1px solid rgba(184,207,234,.25)}
+    nav.open ul{display:flex}
+    nav ul a{display:block;padding:12px 0;font-size:1rem;color:var(--white)}
+  }
 
   /* Hero */
-  .hero{background:linear-gradient(165deg,var(--midnight) 0%,var(--cb-blue) 55%,var(--slate) 100%);color:var(--white)}
-  .hero .wrap{display:grid;grid-template-columns:1.3fr .9fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:88px}
+  .hero{position:relative;background:var(--midnight);color:var(--white);overflow:hidden}
+  .hero-photo{position:absolute;inset:0;margin:0}
+  .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:60% 40%;display:block}
+  .hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,23,48,.86) 0%,rgba(10,23,48,.62) 48%,rgba(10,23,48,.25) 100%)}
+  .hero .wrap{position:relative}
+  .hero .wrap{display:grid;grid-template-columns:1.3fr .9fr;gap:48px;align-items:center;padding-top:80px;padding-bottom:96px}
   .hero .eyebrow{color:var(--tide)}
-  .hero h1{font-size:clamp(2.4rem,5.4vw,3.9rem);margin:14px 0 18px}
-  .hero p.lead{font-weight:300;font-size:1.14rem;max-width:34em;color:var(--icy)}
+  .hero h1{font-size:clamp(2.25rem,1.2rem + 3.2vw,3.5rem);margin:12px 0 18px;text-shadow:0 1px 12px rgba(10,23,48,.35)}
+  .hero p.lead{font-family:var(--display);font-weight:300;font-size:clamp(1.125rem,1rem + .4vw,1.3125rem);line-height:1.5;max-width:32em;color:var(--white)}
   .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-  .btn{display:inline-block;padding:13px 24px;border-radius:2px;font-family:var(--display);font-weight:500;text-decoration:none;font-size:.95rem;letter-spacing:.02em}
+  .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:2px;font-family:var(--display);font-weight:500;text-decoration:none;font-size:1rem}
   .btn-primary{background:var(--bright);color:var(--white)}
-  .btn-primary:hover{background:#1755d6}
-  .btn-ghost{border:1px solid var(--tide);color:var(--white)}
+  .btn-primary:hover{background:var(--cb-blue)}
+  .btn-ghost{border:1px solid var(--white);color:var(--white)}
   .btn-ghost:hover{background:rgba(255,255,255,.08)}
   .portrait{position:relative;aspect-ratio:4/5;background:rgba(255,255,255,.06);border:1px solid rgba(184,207,234,.35);overflow:hidden}
   .portrait img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
   .portrait .initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:300;font-size:5rem;color:var(--tide)}
-  @media (max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-top:48px}.portrait{max-width:300px}}
+  @media (max-width:820px){
+    .hero-photo{position:relative;aspect-ratio:1440/756}
+    .hero-photo::after{background:linear-gradient(180deg,rgba(10,23,48,0) 55%,var(--midnight) 100%)}
+    .hero .wrap{grid-template-columns:1fr;gap:36px;padding-top:8px;padding-bottom:56px}
+    .portrait{max-width:280px}
+  }
 
   /* Credentials */
   .creds{background:var(--icy);border-bottom:1px solid var(--glacier)}
@@ -143,15 +156,27 @@
 
   section{padding:84px 0}
   .section-head{max-width:640px;margin-bottom:38px}
-  .section-head .eyebrow{color:var(--celestial)}
-  .section-head h2{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:10px 0 12px;color:var(--cb-blue)}
-  .section-head p{color:var(--ink-soft);font-weight:300}
+  /* Small label text uses the digital brand blue (4.6:1 on white) and Coldwell Banker Blue on the pale sections; Celestial stays for rules and accents */
+  .section-head .eyebrow{color:var(--bright)}
+  #services .section-head .eyebrow{color:var(--cb-blue)}
+  .section-head h2{font-size:clamp(1.75rem,1.2rem + 1.9vw,2.5rem);line-height:1.2;margin:8px 0 12px;color:var(--cb-blue)}
+  .section-head p{font-family:var(--display);color:var(--ink-soft);font-weight:300;font-size:clamp(1.0625rem,1rem + .3vw,1.25rem);line-height:1.5}
+
+  /* Where I work: community index */
+  .places{list-style:none;border-top:1px solid var(--glacier);display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+  .places li{display:grid;grid-template-columns:10rem 1fr;gap:20px;padding:22px 0;border-bottom:1px solid var(--glacier)}
+  .places h3{font-size:1.25rem;font-weight:500;color:var(--cb-blue);line-height:1.3}
+  .places p{margin-bottom:6px}
+  .places a{font-family:var(--display);font-weight:500;color:var(--bright);text-decoration:none;display:inline-block;padding:4px 0}
+  .places a:hover{text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:900px){.places{grid-template-columns:1fr}}
+  @media (max-width:560px){.places li{grid-template-columns:1fr;gap:6px}}
 
   /* About */
   .about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:52px}
-  .about-grid p{margin-bottom:16px;font-weight:300}
+  .about-grid p{margin-bottom:16px;font-weight:400}
   .facts{background:var(--icy);padding:30px;border-top:3px solid var(--cb-blue)}
-  .facts h3{font-size:1.25rem;margin-bottom:14px;color:var(--cb-blue);font-weight:400}
+  .facts h3{font-size:1.25rem;margin-bottom:14px;color:var(--cb-blue);font-weight:500}
   .facts ul{list-style:none}
   .facts li{padding:11px 0;border-bottom:1px solid var(--glacier);font-size:.95rem}
   .facts li:last-child{border-bottom:none}
@@ -162,15 +187,15 @@
   .services{background:var(--icy)}
   .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--glacier);border:1px solid var(--glacier)}
   .svc{padding:30px 26px;background:var(--white)}
-  .svc h3{font-size:1.2rem;margin-bottom:8px;color:var(--cb-blue);font-weight:400}
-  .svc p{font-size:.95rem;color:var(--ink-soft);font-weight:300}
+  .svc h3{font-size:1.25rem;margin-bottom:8px;color:var(--cb-blue);font-weight:500}
+  .svc p{font-size:1rem;color:var(--ink)}
   .note{margin-top:22px;font-size:.9rem;color:var(--ink-soft)}
   @media (max-width:820px){.svc-grid{grid-template-columns:1fr}}
 
   /* Reviews */
   .rev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
   blockquote{padding:4px 0 4px 24px;border-left:2px solid var(--celestial);font-family:var(--display);font-weight:300;font-size:1.18rem;line-height:1.5;color:var(--midnight)}
-  blockquote cite{display:block;margin-top:12px;font-family:var(--body);font-style:normal;font-size:.82rem;color:var(--smoky);text-transform:uppercase;letter-spacing:.1em}
+  blockquote cite{display:block;margin-top:12px;font-family:var(--body);font-style:normal;font-weight:400;font-size:.9rem;color:var(--smoky)}
   .rev-links{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px}
   .btn-outline{border:1px solid var(--cb-blue);color:var(--cb-blue)}
   .btn-outline:hover{background:var(--cb-blue);color:var(--white)}
@@ -183,18 +208,18 @@
   .community .section-head p{color:var(--mist)}
   .comm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
   .comm{padding:26px;border-top:1px solid var(--smoky)}
-  .comm h3{font-size:1.15rem;margin-bottom:8px;font-weight:400}
-  .comm p{font-size:.95rem;color:var(--mist);font-weight:300}
+  .comm h3{font-size:1.25rem;margin-bottom:8px;font-weight:500}
+  .comm p{font-size:1rem;color:var(--mist)}
   @media (max-width:820px){.comm-grid{grid-template-columns:1fr}}
 
   /* Contact */
   .contact-card{display:grid;grid-template-columns:1.2fr 1fr;gap:44px;padding:48px;background:var(--icy);border-top:3px solid var(--cb-blue)}
   .contact-card h2{font-size:clamp(1.9rem,3.4vw,2.5rem);margin-bottom:12px;color:var(--cb-blue)}
-  .contact-card p{font-weight:300}
+  .contact-card p{font-weight:400}
   .contact-list{list-style:none}
   .contact-list li{padding:13px 0;border-bottom:1px solid var(--glacier)}
   .contact-list li:last-child{border-bottom:none}
-  .contact-list small{display:block;color:var(--smoky);font-size:.76rem;text-transform:uppercase;letter-spacing:.1em}
+  .contact-list small{display:block;color:var(--smoky);font-size:.875rem}
   @media (max-width:820px){.contact-card{grid-template-columns:1fr;padding:28px}}
 
   footer{background:var(--midnight);color:var(--mist);padding:40px 0 48px;font-size:.78rem;line-height:1.6}
@@ -204,7 +229,7 @@
   .comm-photo{margin:0 0 34px}
   .comm-photo .frame{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(184,207,234,.25)}
   .comm-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 88%;display:block}
-  .comm-photo figcaption{margin-top:10px;font-size:.82rem;color:var(--mist);font-weight:300;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .comm-photo figcaption{margin-top:10px;font-size:.875rem;color:var(--mist);font-weight:400;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .comm-photo figcaption span{color:var(--smoky)}
   @media (max-width:640px){.comm-photo .frame{aspect-ratio:3/2}.comm-photo img{object-position:50% 50%}}
 </style>
@@ -217,10 +242,11 @@
          (horizontal version, from the Desk Logo Gallery) as cb-logo-white.png next to this page.
          Do not recolor, stretch or place anything inside its clear space. -->
     <div class="logo-zone">
-      <img src="cb-logo-white.png" alt="Coldwell Banker St. Croix Realty" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <img src="cb-logo-white.png" width="1198" height="112" alt="Coldwell Banker St. Croix Realty" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
       <span class="logo-fallback">Coldwell Banker St. Croix Realty</span>
     </div>
-    <nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Menu</button>
+    <nav id="site-nav" aria-label="Main">
       <ul>
         <li><a href="/listings">Search Listings</a></li>
         <li><a href="/listings#rentals">Rentals</a></li>
@@ -234,7 +260,12 @@
   </div>
 </header>
 
+<main>
 <section class="hero" id="top" style="padding:0">
+  <picture class="hero-photo">
+    <source type="image/webp" srcset="/assets/hero/st-croix-coastline-640.webp 640w, /assets/hero/st-croix-coastline-800.webp 800w, /assets/hero/st-croix-coastline-960.webp 960w, /assets/hero/st-croix-coastline-1440.webp 1440w, /assets/hero/st-croix-coastline-2048.webp 2048w" sizes="100vw">
+    <img src="/assets/hero/st-croix-coastline-1440.jpg" srcset="/assets/hero/st-croix-coastline-960.jpg 960w, /assets/hero/st-croix-coastline-1440.jpg 1440w" sizes="100vw" width="1440" height="756" alt="" fetchpriority="high" decoding="async">
+  </picture>
   <div class="wrap">
     <div>
       <div class="eyebrow">St. Croix, U.S. Virgin Islands</div>
@@ -246,8 +277,11 @@
       </div>
     </div>
     <div class="portrait">
-      <!-- Place your headshot in the same folder, named headshot.png -->
-      <img src="headshot.png" alt="Stephen Swanton, St. Croix real estate agent" onerror="this.remove()">
+      <!-- Headshot: responsive copies in /assets/hero are made from headshot.png, which stays for structured data and the blog -->
+      <picture>
+        <source type="image/webp" srcset="/assets/hero/headshot-480.webp 480w, /assets/hero/headshot-720.webp 720w" sizes="(max-width:820px) 280px, 420px">
+        <img src="/assets/hero/headshot-720.jpg" srcset="/assets/hero/headshot-480.jpg 480w, /assets/hero/headshot-720.jpg 720w" sizes="(max-width:820px) 280px, 420px" width="720" height="720" alt="Stephen Swanton, St. Croix real estate agent" onerror="this.remove()">
+      </picture>
       <span class="initials" aria-hidden="true">SS</span>
     </div>
   </div>
@@ -256,7 +290,7 @@
 <div class="creds">
   <div class="wrap">
     <div class="grid">
-      <div class="cred"><strong>2021 to 2025</strong><span><b>Coldwell Banker</b>&reg; International award recipient, most recently Diamond Society</span></div>
+      <div class="cred"><strong>2025</strong><span><b>Coldwell Banker</b>&reg; International Diamond Society recipient</span></div>
       <div class="cred"><strong>President-Elect</strong><span>St. Croix Board of Realtors</span></div>
       <div class="cred"><strong>CLHMS</strong><span>Certified Luxury Home Marketing Specialist</span></div>
       <div class="cred"><strong>ABR &amp; PSA</strong><span>Accredited Buyer's Representative and Pricing Strategy Advisor</span></div>
@@ -277,6 +311,23 @@
   </div>
 </section>
 
+<section id="where" aria-labelledby="where-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="where-title">Where I work on St.&nbsp;Croix</h2>
+      <p>St.&nbsp;Croix is only 28 miles long, but its communities, terrain and real estate markets vary considerably. Here's how I think about the island as a local agent.</p>
+    </div>
+    <ul class="places">
+      <li><h3>Christiansted</h3><div><p>The island's largest town. Danish-era buildings on King, Company and Strand Streets, commercial space along the boardwalk, and condos around the harbor and Gallows Bay. Many buildings are well over a century old, so inspections and insurance deserve extra attention.</p><a href="/listings?area=christiansted">See Christiansted listings</a></div></li>
+      <li><h3>East End</h3><div><p>Green Cay, Coakley Bay, Teague Bay, Cotton Valley and out toward Point Udall. Condo complexes, waterfront homes on both shores and hillside land facing Buck Island. It is the driest part of the island, so cistern capacity matters.</p><a href="/listings?area=east-end">See East End listings</a></div></li>
+      <li><h3>North Shore</h3><div><p>Salt River, Judith's Fancy and Cane Bay, with the hills above them. Ocean-view homes, larger lots and some of the steepest roads on the island, getting greener and wetter as you head west toward the rainforest.</p><a href="/listings?area=north-shore">See North Shore listings</a></div></li>
+      <li><h3>Mid-Island</h3><div><p>Kingshill, Sion Farm, Glynn and the estates around the airport. Residential neighborhoods, building land, and most of the island's commercial and light industrial property.</p><a href="/listings?area=mid-island">See Mid-Island listings</a></div></li>
+      <li><h3>Frederiksted</h3><div><p>The west end's town, built around the pier where cruise ships dock. Historic buildings on Strand and King Streets, condos near the waterfront, and homes and land in the estates just outside town.</p><a href="/listings?area=frederiksted">See Frederiksted listings</a></div></li>
+      <li><h3>Relocating from the mainland</h3><div><p>St.&nbsp;Croix uses the U.S. dollar, and U.S. citizens fly in without a passport. Owning a home here is still different: cisterns, windstorm insurance, and shipping through a freight forwarder. I help Buyers plan visits, line up inspections and insurance quotes, and understand these costs before they commit.</p><a href="/buy">Start a St.&nbsp;Croix home search</a></div></li>
+    </ul>
+  </div>
+</section>
+
 <section id="about">
   <div class="wrap about-grid">
     <div>
@@ -284,11 +335,11 @@
         <div class="eyebrow">About Stephen</div>
         <h2>Race-day discipline, applied to real estate</h2>
       </div>
-      <p>Stephen Swanton is a St. Croix real estate agent and ABR, PSA, and CLHMS-designated Realtor with Coldwell Banker St. Croix Realty, who channels the discipline of elite triathlon racing and his past career curating wine selections for Sonoma and Napa Michelin-starred restaurants into a refined, data-driven approach to real estate. He treats every transaction the way he treats race day: showing up early, putting in the time on the detailed work most agents skip, and knowing the terrain, literally and figuratively, better than anyone else on the course. Practicing real estate on St. Croix since 2018, his production has climbed through Coldwell Banker recognition tiers every year, from International President's Premier to Chairman's Club to International President's Elite to International President's Circle, and now the International Diamond Society.</p>
+      <p>Stephen Swanton is a St. Croix real estate agent and ABR, PSA, and CLHMS-designated Realtor with Coldwell Banker St. Croix Realty, who channels the discipline of elite triathlon racing and his past career curating wine selections for Sonoma and Napa Michelin-starred restaurants into a refined, data-driven approach to real estate. He prepares for every transaction the way he prepares for race day: starting early, doing the detailed work and learning the route ahead of time. Years of training and racing on St.&nbsp;Croix's roads, including the climb known as the Beast, have also given him a firsthand feel for how much the island's terrain changes from one end to the other. Practicing real estate on St. Croix since 2018, his production has climbed through Coldwell Banker recognition tiers every year, from International President's Premier to Chairman's Club to International President's Elite to International President's Circle, and in 2025 the International Diamond Society.</p>
       <p>Stephen has worked deliberately to become fluent in every corner of St. Croix real estate, so he can be your REALTOR&reg; through every phase of your journey here, not just the transaction in front of you today. That might mean guiding a first-time buyer from raw land toward their first home, or later helping that same client move from leasing a commercial storefront into owning the property outright. It might mean walking an investor through not just buying their first rental property but successfully managing it long after closing, since Stephen's practice includes long-term rental property management alongside sales. Or it might mean helping a luxury buyer choose a waterfront estate with an eye toward which improvements will matter most whenever they decide to sell. That range, residential, luxury and waterfront, land, condos, commercial, and property management, is what lets Stephen tell a client not just what fits today but what the smart next step looks like.</p>
       <p>Real estate runs in his family; he grew up rehabbing homes alongside his father, who has held a license of his own for years. Outside the office, Stephen serves as President of the Virgin Islands Triathlon Federation, a role he has built toward since joining the board in 2015, and as President-Elect of the St. Croix Board of Realtors. He is a World Triathlon Level 2 Certified Coach who mentors junior athletes, has raced at the World Triathlon Age-Group Championships in Rotterdam and Torremolinos-Andalucia, and the Ironman 70.3 World Championship in Nice. He also founded Virgin Islands Kombucha, the territory's first commercial kombucha brewery.</p>
     </div>
-    <aside class="facts">
+    <div class="facts">
       <h3>At a glance</h3>
       <ul>
         <li><strong>Brokerage:</strong> Coldwell Banker St. Croix Realty</li>
@@ -298,7 +349,7 @@
         <li><strong>Leadership:</strong> President-Elect, St. Croix Board of Realtors</li>
         <li><strong>Recognition:</strong> International President's Premier, Chairman's Club, International President's Elite, International President's Circle, International Diamond Society; STXBOR Good Neighbor Award</li>
       </ul>
-    </aside>
+    </div>
   </div>
 </section>
 
@@ -383,16 +434,26 @@
   </div>
 </section>
 
+</main>
+
 <footer>
   <div class="wrap">
     <div class="row">
-      <div>Stephen Swanton, REALTOR&reg; | Coldwell Banker St. Croix Realty</div>
+      <div>Stephen Swanton, REALTOR&reg; | Coldwell Banker St. Croix Realty | 5030 Anchor Way STE 12, Christiansted, VI 00820</div>
       <div><a href="/privacy" style="color:#fff">Privacy Policy</a> &nbsp;|&nbsp; <a href="/terms" style="color:#fff">Terms</a> &nbsp;|&nbsp; Equal Housing Opportunity</div>
     </div>
     <p class="legal">&copy;2026 Coldwell Banker. All Rights Reserved. Coldwell Banker and the Coldwell Banker logos are trademarks of Coldwell Banker Real Estate LLC. The Coldwell Banker&reg; System is comprised of company owned offices which are owned by a subsidiary of Anywhere Advisors LLC and franchised offices which are independently owned and operated. The Coldwell Banker System fully supports the principles of the Fair Housing Act and the Equal Opportunity Act.</p>
   </div>
 </footer>
 
+<script>
+// Mobile menu: one button opens and closes the main navigation; Escape closes it.
+(function(){var b=document.querySelector('.menu-btn'),n=document.getElementById('site-nav');if(!b||!n)return;
+function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o))}
+b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true')});
+n.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}});})();
+</script>
 <script src="/assets/listings.js"></script>
 <script>SSListings.featured(document.getElementById("featured"),25);</script>
 </body>
