@@ -1,6 +1,6 @@
 // HTML for listing-alert emails. Table-based with inline styles so it renders the same in
 // Apple Mail, Gmail and Outlook. Matches the design Stephen approved.
-import { describe, searchUrl, REGIONS } from "./filters.mjs";
+import { describe, searchUrl, REGIONS, areaList, typeList } from "./filters.mjs";
 import { manageUrl } from "./store.mjs";
 
 const SITE = "https://stephenswanton.realtor";
@@ -25,8 +25,10 @@ const street = (a) => String(a || "").split(",")[0].replace(/\s+(EA|EB|NA|NB|WE|
 // What to call the listings in a subject line: "East End homes", "condos", "rentals".
 function noun(c, n) {
   const one = n === 1;
-  const kind = c.mode === "rent" ? (one ? "rental" : "rentals") : c.type ? { A1: one ? "home" : "homes", B1: one ? "condo" : "condos", C1: one ? "land listing" : "land listings", D1: one ? "commercial listing" : "commercial listings", AC: one ? "home or land listing" : "homes and land listings" }[c.type] : one ? "listing" : "listings";
-  return c.area ? `${REGIONS[c.area].label} ${kind}` : kind;
+  // One picked type or area names the listings ("East End homes"); with several, the subject stays general.
+  const types = typeList(c.type), areas = areaList(c.area);
+  const kind = c.mode === "rent" ? (one ? "rental" : "rentals") : types.length === 1 ? { A1: one ? "home" : "homes", B1: one ? "condo" : "condos", C1: one ? "land listing" : "land listings", D1: one ? "commercial listing" : "commercial listings", AC: one ? "home or land listing" : "homes and land listings" }[types[0]] : one ? "listing" : "listings";
+  return areas.length === 1 ? `${REGIONS[areas[0]].label} ${kind}` : kind;
 }
 
 export function subject(rec, n) {

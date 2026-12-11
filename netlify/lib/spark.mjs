@@ -92,6 +92,22 @@ export async function myKeys() {
   return mineCache.keys;
 }
 
+// "Pets Considered" and "Type of Pets" from a rental's MLS custom fields (Rental Info group), when the feed includes them.
+export function petsOf(r) {
+  const out = {};
+  const walk = (o) => {
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (!o || typeof o !== "object") return;
+    for (const [k, v] of Object.entries(o)) {
+      if (/^pets considered/i.test(k) && typeof v === "string") out.pets = v;
+      else if (/^type of pets/i.test(k) && typeof v === "string") out.petTypes = v;
+      else walk(v);
+    }
+  };
+  walk(r?.CustomFields);
+  return { pets: out.pets ? /^y/i.test(out.pets) : null, petTypes: out.pets && /^y/i.test(out.pets) ? (out.petTypes || "").trim() : "" };
+}
+
 export function card(r, mine = new Set()) {
   const f = clean(r.StandardFields);
   const photo = (f.Photos || []).find((p) => p.Primary) || (f.Photos || [])[0];
@@ -112,6 +128,7 @@ export function card(r, mine = new Set()) {
     updated: f.ListingUpdateTimestamp || f.ModificationTimestamp,
     mine: mine.has(r.Id) || f.ListAgentId === AGENT_ID || f.CoListAgentId === AGENT_ID,
     rental: RENTAL_TYPES.includes(f.PropertyType),
+    ...(RENTAL_TYPES.includes(f.PropertyType) ? petsOf(r) : {}),
     photo: photoUrl(photo, "card"),
     photoCount: f.PhotosCount ?? (f.Photos || []).length,
   };

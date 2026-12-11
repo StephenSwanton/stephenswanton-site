@@ -5,7 +5,8 @@ export default async (req) => {
   const id = new URL(req.url).searchParams.get("id") || "";
   if (!/^\d{10,32}$/.test(id)) return json({ error: "Not found" }, 404);
   try {
-    const d = await spark(`/listings/${id}`, { _expand: "Photos,VirtualTours" });
+    // Custom fields carry the rental details (pets); if the feed refuses them, load the listing without.
+    const d = await spark(`/listings/${id}`, { _expand: "Photos,VirtualTours,CustomFields" }).catch(() => spark(`/listings/${id}`, { _expand: "Photos,VirtualTours" }));
     const r = d.Results?.[0];
     const f = r ? cleanAll(r.StandardFields) : null;
     if (!f || f.City !== "St. Croix") return json({ error: "Not found" }, 404);

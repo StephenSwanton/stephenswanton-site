@@ -76,6 +76,12 @@ section.block{padding:48px 0}
 .kw-chip{display:inline-flex;align-items:center;gap:4px;background:var(--icy);border:1px solid var(--mist);color:var(--ink);font-size:.88rem;padding:4px 4px 4px 9px;line-height:1.2}
 .kw-chip button{border:0;background:none;color:var(--smoky);font:inherit;font-size:1.05rem;line-height:1;padding:2px 5px;cursor:pointer}
 .kw-chip button:hover,.kw-chip button:focus-visible{color:var(--cb-blue)}
+/* Area and property type picks sit in the search box too, outlined in Coldwell Banker Blue */
+.kw-chip[data-kind=area],.kw-chip[data-kind=type]{background:var(--white);border-color:var(--cb-blue);color:var(--cb-blue)}
+.filters .pets{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px;align-self:stretch;justify-content:center;padding:10px 14px;border:1px solid var(--mist);background:var(--white);color:var(--ink);font-size:.95rem;text-transform:none;letter-spacing:0;cursor:pointer;margin-top:auto;max-height:44px}
+.filters .pets input{width:18px;height:18px;accent-color:var(--cb-blue);margin:0}
+.filters label[hidden],.filters .pets[hidden]{display:none}
+.multi-hint{flex:1 1 100%;margin:0;font-size:.875rem;color:var(--slate)}
 .filters input[type=search]{font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--mist);background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0;width:100%}
 .filters select{font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--mist);background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0}
 .tabs{display:flex;gap:8px;margin-bottom:18px}
@@ -202,3 +208,4 @@ footer.site a{color:var(--white)}
 #pref-msg .notice{margin:0}
 @media (max-width:640px){.pref-list{margin-left:12px}}
 .pref-form[hidden]{display:none}
+.badge.pets{top:auto;bottom:12px;left:12px;background:var(--white);color:var(--cb-blue);font-family:var(--display);font-weight:500;font-size:.8rem;letter-spacing:0;text-transform:none}

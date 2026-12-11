@@ -18,7 +18,7 @@
     return `<a class="card" href="/listing?id=${encodeURIComponent(l.key)}">
       <div class="ph">${l.photo ? `<img src="${esc(l.photo)}" alt="${esc(l.address)}" loading="lazy">` : ""}
         ${pending ? `<span class="badge pending">Pending</span>` : ""}
-        ${l.mine ? `<span class="badge mine">Stephen's listing</span>` : ""}</div>
+        ${l.mine ? `<span class="badge mine">Stephen's listing</span>` : ""}${l.rental && l.pets ? `<span class="badge pets">Pets considered</span>` : ""}</div>
       <div class="body">
         <div class="price">${money(l.price, l.rental)}</div>
         <div class="lfacts">${esc(facts(l))}${l.typeLabel && facts(l) !== l.typeLabel ? " · " + esc(l.typeLabel) : ""}</div>
@@ -194,7 +194,7 @@
     let mode = location.hash === "#rentals" ? "rent" : "sale", page = 1, all = [];
     const params = () => {
       const p = new URLSearchParams({ mode, page });
-      for (const [k, v] of new FormData(form)) if (v) p.set(k, v);
+      for (const [k, v] of new FormData(form)) if (v && !(mode === "rent" && k === "type") && !(mode === "sale" && k === "pets")) p.set(k, v);
       return p;
     };
     const fmt = (v) => v >= 1000000 ? "$" + (v / 1000000).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : "$" + (v >= 10000 ? v / 1000 + "K" : v.toLocaleString("en-US"));
@@ -209,18 +209,19 @@
     // Restore filters from the page address so a search can be shared or bookmarked.
     const restore = () => {
       const q = new URLSearchParams(location.search);
-      for (const el of form.elements) if (el.name && q.has(el.name)) el.value = q.get(el.name);
+      for (const el of form.elements) if (el.name && q.has(el.name)) { if (el.type === "checkbox") el.checked = q.get(el.name) === el.value; else el.value = q.get(el.name); }
     };
     const remember = () => {
       const p = new URLSearchParams();
-      for (const [k, v] of new FormData(form)) if (v && !(k === "sort" && v === "newest")) p.set(k, v);
+      for (const [k, v] of new FormData(form)) if (v && !(k === "sort" && v === "newest") && !(mode === "rent" && k === "type") && !(mode === "sale" && k === "pets")) p.set(k, v);
       const qs = p.toString();
       history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + (mode === "rent" ? "#rentals" : ""));
     };
     const syncUI = () => {
       fillPrices();
       tabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
-      form.querySelector("[name=type]").closest("label").hidden = mode === "rent";
+      typeAdd.closest("label").hidden = mode === "rent";
+      form.querySelector(".pets").hidden = mode !== "rent";
       form.querySelector("[name=beds]").closest("label").hidden = false;
       document.getElementById("featured-block").hidden = mode === "rent";
     };
@@ -238,35 +239,67 @@
         disc.innerHTML = disclaimerHTML(d, latest(all));
       } catch (e) { grid.innerHTML = `<div class="empty">${esc(e.message)}</div>`; count.textContent = ""; }
     }
-    tabs.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; syncUI(); remember(); load(true); }));
+    tabs.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; syncUI(); sync(); remember(); load(true); }));
     // Keyword box: free text, or up to MAX_PLACES estates and complexes picked from the suggestions.
     // Picked places show as removable chips and travel in the hidden q field joined with "|".
     const text = document.getElementById("kw-text"), chipsEl = document.getElementById("kw-chips");
     const kw = form.querySelector("[name=q]"), qk = form.querySelector("[name=qk]");
     const MAX_PLACES = 10, textKind = { value: "" };
     let chips = [], typing;
+    // Areas and property types: each pick from the two lists becomes a chip in the search box and travels
+    // in the hidden area/type fields, comma separated. Picks of the same kind combine as either/or.
+    const areaAdd = document.getElementById("area-add"), typeAdd = document.getElementById("type-add");
+    const areaIn = form.querySelector("[name=area]"), typeIn = form.querySelector("[name=type]");
+    const LABELS = { area: {}, type: { AC: "Homes and land" } };
+    for (const o of areaAdd.options) if (o.value) LABELS.area[o.value] = o.text;
+    for (const o of typeAdd.options) if (o.value) LABELS.type[o.value] = o.text;
+    let picks = []; // [{ kind: "area" | "type", v }]
+    const pickList = (kind) => picks.filter((x) => x.kind === kind).map((x) => x.v);
+    const addPick = (kind, v) => {
+      if (!v || !LABELS[kind][v] || picks.some((x) => x.kind === kind && x.v === v)) return;
+      if (kind === "area" && pickList("area").length >= 6) return;
+      picks.push({ kind, v });
+    };
     const union = (ks) => { const all = ks.join(""); return (all.includes("c") ? "c" : "") + (all.includes("e") ? "e" : ""); };
     const sync = () => {
       if (chips.length) { kw.value = chips.map((c) => c.n).join("|"); qk.value = union(chips.map((c) => c.k)); }
       else { kw.value = text.value.trim(); qk.value = textKind.value; }
-      chipsEl.innerHTML = chips.map((c, i) => `<span class="kw-chip">${esc(c.n)}<button type="button" data-i="${i}" aria-label="Remove ${esc(c.n)}">&times;</button></span>`).join("");
+      areaIn.value = pickList("area").join(",");
+      typeIn.value = pickList("type").join(",");
+      // Property types do not apply to rentals, so their chips step aside on the rentals tab (and come back on For sale).
+      const shown = picks.map((x, i) => ({ ...x, i })).filter((x) => !(mode === "rent" && x.kind === "type"));
+      chipsEl.innerHTML = shown.map((x) => `<span class="kw-chip" data-kind="${x.kind}">${esc(LABELS[x.kind][x.v])}<button type="button" data-p="${x.i}" aria-label="Remove ${x.kind === "area" ? "area" : "property type"} ${esc(LABELS[x.kind][x.v])}">&times;</button></span>`).join("")
+        + chips.map((c, i) => `<span class="kw-chip">${esc(c.n)}<button type="button" data-i="${i}" aria-label="Remove ${esc(c.n)}">&times;</button></span>`).join("");
+      for (const [sel, kind] of [[areaAdd, "area"], [typeAdd, "type"]]) for (const o of sel.options) if (o.value) o.disabled = pickList(kind).includes(o.value);
       text.disabled = chips.length >= MAX_PLACES;
-      text.placeholder = !chips.length ? "Address, estate, complex or MLS #" : text.disabled ? "Up to 10 places" : "Add another";
+      text.placeholder = !chips.length && !shown.length ? "Address, estate, complex or MLS #" : text.disabled ? "Up to 10 places" : chips.length ? "Add another place" : "Add an address, estate or complex";
     };
     const refresh = () => { clearTimeout(typing); sync(); remember(); load(true); };
-    form.addEventListener("change", (e) => { if (e.target === text) return; remember(); load(true); });
+    form.addEventListener("change", (e) => {
+      if (e.target === text) return;
+      if (e.target === areaAdd || e.target === typeAdd) {
+        addPick(e.target === areaAdd ? "area" : "type", e.target.value);
+        e.target.value = "";
+        refresh(); return;
+      }
+      remember(); load(true);
+    });
     text.addEventListener("input", () => {
       if (chips.length) return; // with places picked, typing only looks for another place to add
       clearTimeout(typing); typing = setTimeout(refresh, 450);
     });
     text.addEventListener("keydown", (e) => {
-      if (e.key === "Backspace" && !text.value && chips.length) { chips.pop(); refresh(); }
+      if (e.key === "Backspace" && !text.value) {
+        if (chips.length) { chips.pop(); refresh(); }
+        else { const last = picks.map((x, i) => i).filter((i) => !(mode === "rent" && picks[i].kind === "type")).pop(); if (last != null) { picks.splice(last, 1); refresh(); } }
+      }
     });
     text.addEventListener("blur", () => setTimeout(() => { if (chips.length && document.activeElement !== text) text.value = ""; }, 150));
     chipsEl.addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-i]");
+      const b = e.target.closest("button[data-i], button[data-p]");
       if (!b) return;
-      chips.splice(+b.dataset.i, 1); refresh(); text.focus();
+      if (b.dataset.p != null) picks.splice(+b.dataset.p, 1); else chips.splice(+b.dataset.i, 1);
+      refresh(); text.focus();
     });
     const pick = (p) => {
       if (chips.length >= MAX_PLACES) return;
@@ -287,8 +320,10 @@
       return `<div class="empty">Nothing on the market matches "${esc(q)}" right now.<div class="dym">Did you mean ${near.map((p, i) => `<button type="button" data-i="${i}">${esc(p.n)}</button>`).join("")}</div><p style="margin-top:14px">Or call Stephen at <a href="tel:+13402774771">(340) 277-4771</a>.</p></div>`;
     }
     more.querySelector("button").addEventListener("click", () => { page++; load(false); });
-    window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); load(true); });
+    window.addEventListener("hashchange", () => { mode = location.hash === "#rentals" ? "rent" : "sale"; syncUI(); sync(); load(true); });
     syncUI(); restore();
+    for (const v of areaIn.value.split(",")) addPick("area", v.trim());
+    for (const v of typeIn.value.split(",")) addPick("type", v.trim());
     if (kw.value && qk.value) chips = kw.value.split("|").map((n) => n.trim()).filter(Boolean).slice(0, MAX_PLACES).map((n) => ({ n, k: qk.value }));
     else { text.value = kw.value; textKind.value = ""; }
     sync(); load(true);
@@ -308,7 +343,11 @@
   const FREQ_TEXT = { asap: "as soon as a new listing matches", daily: "each morning when there is something new", weekly: "every Friday morning when there is something new" };
   function summary(mode, form) {
     const pick = (n) => { const el = form.querySelector(`[name=${n}]`); return el && el.value ? el.options[el.selectedIndex].text : ""; };
-    const parts = [pick("area") || "All of St. Croix", mode === "rent" ? "Long-term rentals" : pick("type") || "All property types"];
+    const labels = (sel, v) => String(v || "").split(",").map((x) => [...sel.options].find((o) => o.value === x)?.text || (x === "AC" ? "Homes and land" : "")).filter(Boolean).join(" or ");
+    const area = labels(document.getElementById("area-add"), form.querySelector("[name=area]").value);
+    const type = labels(document.getElementById("type-add"), form.querySelector("[name=type]").value);
+    const pets = mode === "rent" && form.querySelector("[name=pets]")?.checked;
+    const parts = [area || "All of St. Croix", mode === "rent" ? (pets ? "Long-term rentals, pets considered" : "Long-term rentals") : type || "All property types"];
     const min = pick("min"), max = pick("max");
     if (min && max) parts.push(`${min} to ${max}`); else if (min) parts.push(`${min} and up`); else if (max) parts.push(`Up to ${max}`);
     if (pick("beds")) parts.push(`${pick("beds")} beds`);
@@ -420,7 +459,8 @@
       const spec = [
         ["Price", money(l.price, l.rental)], ["Bedrooms", l.beds], ["Bathrooms", l.baths && +l.baths],
         ["Living area", l.sqft && Number(l.sqft).toLocaleString() + " sq ft"], ["Lot", l.acres && +l.acres + " acres"],
-        ["Type", l.typeLabel], ["Year built", l.yearBuilt], ["Status", l.status], ["MLS #", l.mls],
+        ["Type", l.typeLabel], ["Pets considered", l.rental && l.pets != null && (l.pets ? "Yes" + (l.petTypes ? ` (${l.petTypes})` : "") : "No")],
+        ["Year built", l.yearBuilt], ["Status", l.status], ["MLS #", l.mls],
       ].filter(([, v]) => v);
       const subject = encodeURIComponent(`Inquiry: ${l.address} (MLS ${l.mls})`);
       const like = likeThis(l);
