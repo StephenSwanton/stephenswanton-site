@@ -21,7 +21,7 @@ h3{font-family:var(--display);font-weight:500;line-height:1.3}
 .eyebrow{font-family:var(--display);font-weight:500;font-size:.95rem;letter-spacing:0;color:var(--cb-blue)}
 header.site{background:var(--midnight)}
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:84px}
-.logo-zone{padding:20px 0;display:flex}
+.logo-zone{padding:22px 0;display:flex}
 .logo-zone img{height:44px;width:auto;display:block}
 .menu-btn{display:none}
 nav.main ul{display:flex;gap:22px;list-style:none;flex-wrap:wrap}
@@ -29,7 +29,7 @@ nav.main a{color:var(--mist);text-decoration:none;font-family:var(--display);fon
 nav.main a:hover,nav.main a[aria-current]{color:var(--white)}
 @media (max-width:980px){
   header.site .wrap{flex-wrap:wrap;gap:0 16px;min-height:0}
-  .logo-zone{flex:1 1 0;min-width:0;padding:18px 0}
+  .logo-zone{flex:1 1 0;min-width:0;padding:20px 0}
   .logo-zone img{height:auto;max-height:40px;width:100%;max-width:470px}
   .menu-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:none;border:1px solid var(--tide);border-radius:2px;color:var(--white);font:500 .9375rem/1 var(--display);cursor:pointer}
   .menu-btn svg{width:18px;height:18px}
