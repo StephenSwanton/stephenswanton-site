@@ -118,6 +118,8 @@ export function normalize(input = {}) {
   if (areas.length) c.area = areas.join(",");
   // Rentals only: listings whose MLS "Pets Considered" answer is Yes.
   if (c.mode === "rent" && /^(1|yes|true)$/i.test(String(get("pets") || ""))) c.pets = 1;
+  // Listings the MLS marks as waterfront.
+  if (/^(1|yes|true)$/i.test(String(get("waterfront") || ""))) c.waterfront = 1;
   for (const k of ["min", "max", "beds", "baths"]) { const v = num(get(k)); if (v) c[k] = v; }
   const qk = get("qk");
   const q = String(get("q") || "").trim().slice(0, qLimit(qk));
@@ -143,6 +145,7 @@ export function searchClauses(c, { activeOnly = false } = {}) {
   const areas = areaList(c.area);
   if (areas.length) clauses.push(...areaClauses(areas));
   if (c.mode === "rent" && c.pets) clauses.push(PETS_CLAUSE);
+  if (c.waterfront) clauses.push("WaterFrontYN Eq true");
   const kw = keyword(c.q, c.qk);
   if (kw) clauses.push(kw);
   return clauses;
@@ -156,6 +159,7 @@ export function describe(c) {
   const areas = areaList(c.area), types = typeList(c.type);
   parts.push(areas.length ? areas.map((a) => REGIONS[a].label).join(" or ") : "All of St. Croix");
   parts.push(c.mode === "rent" ? (c.pets ? "Long-term rentals, pets considered" : "Long-term rentals") : types.length ? types.map((t) => TYPES[t]).join(" or ") : "All property types");
+  if (c.waterfront) parts.push("Waterfront");
   const per = c.mode === "rent" ? "/mo" : "";
   if (c.min && c.max) parts.push(`${short(c.min)} to ${short(c.max)}${per}`);
   else if (c.min) parts.push(`${short(c.min)}${per} and up`);
@@ -169,7 +173,7 @@ export function describe(c) {
 // Site link that reopens the same search.
 export function searchUrl(c, base = "https://stephenswanton.realtor") {
   const p = new URLSearchParams();
-  for (const k of ["q", "qk", "area", "type", "min", "max", "beds", "baths", "pets"]) if (c[k]) p.set(k, c[k]);
+  for (const k of ["q", "qk", "area", "type", "min", "max", "beds", "baths", "pets", "waterfront"]) if (c[k]) p.set(k, c[k]);
   const qs = p.toString();
   return `${base}/listings${qs ? "?" + qs : ""}${c.mode === "rent" ? "#rentals" : ""}`;
 }

@@ -343,11 +343,12 @@
   const FREQ_TEXT = { asap: "as soon as a new listing matches", daily: "each morning when there is something new", weekly: "every Friday morning when there is something new" };
   function summary(mode, form) {
     const pick = (n) => { const el = form.querySelector(`[name=${n}]`); return el && el.value ? el.options[el.selectedIndex].text : ""; };
-    const labels = (sel, v) => String(v || "").split(",").map((x) => [...sel.options].find((o) => o.value === x)?.text || (x === "AC" ? "Homes and land" : "")).filter(Boolean).join(" or ");
+    const labels = (sel, v) => String(v || "").split(",").filter(Boolean).map((x) => [...sel.options].find((o) => o.value === x)?.text || (x === "AC" ? "Homes and land" : "")).filter(Boolean).join(" or ");
     const area = labels(document.getElementById("area-add"), form.querySelector("[name=area]").value);
     const type = labels(document.getElementById("type-add"), form.querySelector("[name=type]").value);
     const pets = mode === "rent" && form.querySelector("[name=pets]")?.checked;
     const parts = [area || "All of St. Croix", mode === "rent" ? (pets ? "Long-term rentals, pets considered" : "Long-term rentals") : type || "All property types"];
+    if (form.querySelector("[name=waterfront]")?.checked) parts.push("Waterfront");
     const min = pick("min"), max = pick("max");
     if (min && max) parts.push(`${min} to ${max}`); else if (min) parts.push(`${min} and up`); else if (max) parts.push(`Up to ${max}`);
     if (pick("beds")) parts.push(`${pick("beds")} beds`);
