@@ -72,6 +72,7 @@ pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | S
     <label>Max price<select name="max"></select></label>
     <label>Bedrooms<select name="beds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></label>
     <label>Bathrooms<select name="baths"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+    <label class="chk"><input type="checkbox" name="waterfront" value="1"> Waterfront only</label>
     <label class="pets" hidden><input type="checkbox" name="pets" value="1"> Pets considered</label>
     <label>Sort<select name="sort"><option value="newest">Newest</option><option value="price-desc">Price, high to low</option><option value="price-asc">Price, low to high</option></select></label>
     <p class="multi-hint" id="multi-hint">Pick as many areas and property types as you like. Each one shows in the search box, where you can remove it.</p>
