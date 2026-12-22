@@ -58,7 +58,7 @@ body = f'''{STYLE}
 <main><section class="block"><div class="wrap"><div class="posts">{items or '<p class="sub">The first posts are on the way. Check back soon.</p>'}</div></div></section></main>'''
 open('blog/index.html', 'w').write(re.sub(r'\n\n+', '\n', pages.page('blog', 'Blog: St. Croix Real Estate and Island Life | Stephen Swanton', 'St. Croix, USVI real estate market updates, buyer and seller guides, and island events from Stephen Swanton, Coldwell Banker St. Croix Realty.', body, 'Blog')))
 
-urls = ['', 'listings', 'buy', 'sell', 'contact', 'blog'] + [f"blog/{p['slug']}" for p in posts] + ['privacy', 'terms']
+urls = ['', 'listings', 'waterfront', 'buy', 'sell', 'contact', 'blog'] + [f"blog/{p['slug']}" for p in posts] + ['privacy', 'terms']
 today = datetime.date.today().isoformat()
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>https://stephenswanton.realtor/{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 print('built', [p['slug'] for p in posts])
