@@ -62,7 +62,7 @@ pages['listings']=page('listings','St. Croix Homes, Land and Condos for Sale | S
   <div class="lrow-wrap"><div class="lrow" id="featured"></div></div>
 </div></section>
 <section class="block" style="padding-top:0"><div class="wrap">
-  <h2>Search St.&nbsp;Croix</h2><p class="sub">Search by address, estate, condo complex or MLS number, then narrow by area, type and price.</p>
+  <h2 id="search">Search St.&nbsp;Croix</h2><p class="sub">Search by address, estate, condo complex or MLS number, then narrow by area, type and price.</p>
   <div class="tabs" role="tablist"><button role="tab" data-mode="sale" aria-selected="true">For sale</button><button role="tab" data-mode="rent" aria-selected="false">Long-term rentals</button></div>
   <form class="filters" id="filters" role="search" onsubmit="return false">
     <div class="kw"><label for="kw-text">Search</label><div class="kw-box"><span class="kw-chips" id="kw-chips"></span><input type="search" id="kw-text" placeholder="Address, estate, complex or MLS #" autocomplete="off" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kw-list"></div><ul class="kw-list" id="kw-list" role="listbox" hidden></ul></div><input type="hidden" name="q"><input type="hidden" name="qk">
