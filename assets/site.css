@@ -209,3 +209,4 @@ footer.site a{color:var(--white)}
 @media (max-width:640px){.pref-list{margin-left:12px}}
 .pref-form[hidden]{display:none}
 .badge.pets{top:auto;bottom:12px;left:12px;background:var(--white);color:var(--cb-blue);font-family:var(--display);font-weight:500;font-size:.8rem;letter-spacing:0;text-transform:none}
+#search{scroll-margin-top:100px}
