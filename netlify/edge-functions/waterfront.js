@@ -36,7 +36,8 @@ export default async (req, context) => {
       .replace(new RegExp(`(type=${t}#search">See all )(waterfront)`), (_, a, b) => `${a}${d.total} ${b}`);
   });
   if (info) {
-    const when = updated ? new Date(updated).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/St_Thomas" }) : "";
+    const asOf = info.asOf || updated;
+    const when = asOf ? new Date(asOf).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/St_Thomas" }) : "";
     html = html.replace(/(<div class="disclaimer" data-wf-disclaimer>)[\s\S]*?<\/div>/, (_, open) =>
       `${open}${info.idxLogo ? `<img src="${esc(info.idxLogo)}" alt="MLS IDX logo">` : ""}<p>${info.disclaimer ? esc(info.disclaimer) + " " : ""}IDX information is provided exclusively for consumers' personal, non-commercial use and may not be used for any purpose other than to identify prospective properties consumers may be interested in purchasing. Information is deemed reliable but is not guaranteed. Listing data provided by the St. Croix Board of REALTORS® Multiple Listing Service.</p>${when ? `<p>Listing information last updated ${when}.</p>` : ""}</div>`);
   }

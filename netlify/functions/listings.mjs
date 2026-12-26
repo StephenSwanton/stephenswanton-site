@@ -9,6 +9,14 @@ const SELECT = [
 ].join(",");
 
 const SORTS = { newest: "-OnMarketDate", "price-asc": "+ListPrice", "price-desc": "-ListPrice" };
+// Stephen's own row: his top home, top condo and top land first, then commercial, then the same rotation down in price.
+const ROW = ["A1", "B1", "C1"];
+function mixed(list) {
+  const groups = [...ROW, null].map((t) => list.filter((l) => (t ? l.type === t : !ROW.includes(l.type))).sort((a, b) => (b.price || 0) - (a.price || 0)));
+  const out = [];
+  while (groups.some((g) => g.length)) for (const g of groups) if (g.length) out.push(g.shift());
+  return out;
+}
 const num = (v) => (v && /^\d+(\.\d+)?$/.test(v) ? Number(v) : null);
 
 export default async (req) => {
@@ -43,11 +51,13 @@ export default async (req) => {
     if (mode === "featured") {
       const seen = new Set();
       results = results.filter((r) => { const k = (r.address || "").toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      results = mixed(results);
     }
     const sys = await system();
     return json({
       results,
       total: d.Pagination?.TotalRows ?? results.length,
+      asOf: new Date().toISOString(), // when this was read from the MLS
       page,
       pages: d.Pagination?.TotalPages ?? 1,
       disclaimer: sys.disclaimer,
