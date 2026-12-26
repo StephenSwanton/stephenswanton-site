@@ -465,11 +465,16 @@
       ].filter(([, v]) => v);
       const subject = encodeURIComponent(`Inquiry: ${l.address} (MLS ${l.mls})`);
       const like = likeThis(l);
+      // Stephen's own listings play their YouTube video in the gallery. Other brokers' listings keep the plain link.
+      const ytId = (u) => (/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/.exec(u) || [])[1];
+      const video = l.mine ? l.tours.map(ytId).find(Boolean) : "";
+      const tour = video ? l.tours.find((u) => !ytId(u)) : l.tours[0];
       root.innerHTML = `
         <div class="gallery">
           <div class="main">${l.photos[0] ? `<img id="gimg" src="${esc(l.photos[0].src)}" alt="${esc(l.address)}">` : ""}
             ${l.photos.length > 1 ? `<button class="nav prev" aria-label="Previous photo">&#8249;</button><button class="nav next" aria-label="Next photo">&#8250;</button><span class="pos" id="gpos">1 / ${l.photos.length}</span>` : ""}
-            ${pending ? `<span class="badge pending">Pending</span>` : ""}${l.mine ? `<span class="badge mine">Stephen's listing</span>` : ""}</div>
+            ${pending ? `<span class="badge pending">Pending</span>` : ""}${l.mine ? `<span class="badge mine">Stephen's listing</span>` : ""}
+            ${video ? `<button class="play" id="gplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Watch the video</button>` : ""}</div>
           ${l.photos.length > 1 ? `<div class="thumbs">${l.photos.map((p, i) => `<button data-i="${i}" ${i ? "" : 'aria-current="true"'} aria-label="Photo ${i + 1}"><img src="${esc(p.thumb || p.src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
         </div>
         <div class="detail">
@@ -479,7 +484,7 @@
             <div class="price">${money(l.price, l.rental)}</div>
             <div class="spec">${spec.map(([k, v]) => `<div>${esc(k)}<strong>${esc(v)}</strong></div>`).join("")}</div>
             ${l.remarks ? `<h2 style="font-size:1.3rem;color:var(--cb-blue);margin-bottom:8px">About this property</h2><p class="remarks">${esc(l.remarks)}</p>` : ""}
-            ${l.tours.length ? `<p style="margin-top:16px"><a href="${esc(l.tours[0])}" target="_blank" rel="noopener">View virtual tour</a></p>` : ""}
+            ${tour ? `<p style="margin-top:16px"><a href="${esc(tour)}" target="_blank" rel="noopener">View virtual tour</a></p>` : ""}
             <p class="courtesy" style="margin-top:22px;font-size:.85rem">Listing courtesy of ${esc(l.office || "the listing brokerage")}.</p>
           </div>
           <aside><div class="ask">
@@ -496,10 +501,24 @@
           </div></aside>
         </div>
         <div class="disclaimer">${disclaimerHTML(l, l.updated)}</div>`;
+      const main = root.querySelector(".gallery .main");
+      const stopVideo = () => { main.querySelector("iframe")?.remove(); main.classList.remove("playing"); };
+      const play = document.getElementById("gplay");
+      if (play) play.onclick = () => {
+        const f = document.createElement("iframe");
+        f.src = `https://www.youtube-nocookie.com/embed/${video}?autoplay=1&rel=0&playsinline=1`;
+        f.title = `Video of ${l.address}`;
+        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        f.allowFullscreen = true;
+        f.referrerPolicy = "strict-origin-when-cross-origin";
+        main.append(f);
+        main.classList.add("playing");
+        f.focus();
+      };
       if (l.photos.length > 1) {
         let i = 0;
         const img = document.getElementById("gimg"), pos = document.getElementById("gpos"), thumbs = root.querySelectorAll(".thumbs button");
-        const show = (n) => { i = (n + l.photos.length) % l.photos.length; img.src = l.photos[i].src; pos.textContent = `${i + 1} / ${l.photos.length}`; thumbs.forEach((t, k) => t.setAttribute("aria-current", String(k === i))); thumbs[i].scrollIntoView({ block: "nearest", inline: "nearest" }); };
+        const show = (n) => { stopVideo(); i = (n + l.photos.length) % l.photos.length; img.src = l.photos[i].src; pos.textContent = `${i + 1} / ${l.photos.length}`; thumbs.forEach((t, k) => t.setAttribute("aria-current", String(k === i))); thumbs[i].scrollIntoView({ block: "nearest", inline: "nearest" }); if (play) play.hidden = i !== 0; };
         root.querySelector(".prev").onclick = () => show(i - 1);
         root.querySelector(".next").onclick = () => show(i + 1);
         thumbs.forEach((t) => (t.onclick = () => show(+t.dataset.i)));
