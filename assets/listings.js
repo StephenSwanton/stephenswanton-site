@@ -77,7 +77,7 @@
       el.innerHTML = list.length ? list.map(cardHTML).join("").replace('loading="lazy"', 'loading="eager" fetchpriority="high"') : `<div class="empty">New listings coming soon.</div>`;
       if (el.classList.contains("lrow")) scroller(el);
       const disc = document.querySelector("[data-featured-disclaimer]");
-      if (disc) disc.innerHTML = disclaimerHTML(d, latest(list));
+      if (disc) disc.innerHTML = disclaimerHTML(d, d.asOf || latest(list));
     } catch (e) { el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   }
 
@@ -236,7 +236,7 @@
         grid.innerHTML = all.length ? all.map(cardHTML).join("") : await emptyHTML();
         count.textContent = d.total ? `${d.total.toLocaleString()} ${mode === "rent" ? "rentals" : "properties"} on St. Croix` : "";
         more.hidden = page >= d.pages;
-        disc.innerHTML = disclaimerHTML(d, latest(all));
+        disc.innerHTML = disclaimerHTML(d, d.asOf || latest(all));
       } catch (e) { grid.innerHTML = `<div class="empty">${esc(e.message)}</div>`; count.textContent = ""; }
     }
     tabs.forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; syncUI(); sync(); remember(); load(true); }));
