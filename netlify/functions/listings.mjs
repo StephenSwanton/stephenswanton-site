@@ -50,7 +50,7 @@ export default async (req) => {
     let results = (d.Results || []).map((r) => card(r, mine));
     if (mode === "featured") {
       const seen = new Set();
-      results = results.filter((r) => { const k = (r.address || "").toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      results = results.filter((r) => { const k = r.addressHidden ? r.key : r.address.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
       results = mixed(results);
     }
     const sys = await system();
