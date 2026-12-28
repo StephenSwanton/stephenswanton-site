@@ -4,15 +4,15 @@ import { regionOf } from "../lib/filters.mjs";
 // Listing documents to keep off the site even though the listing agent marked them Public. Add the document's Id here.
 const HIDDEN_DOCS = new Set([]);
 // Ownership and Seller paperwork stays off the site; Buyers ask Stephen for it. Deed restrictions and deeded rights still show.
-const HIDDEN_NAMES = /^\s*deed\b(?!\s*(restriction|right))|seller'?s?\s*disclosure|tax\s*clearance|title\s*(ins|policy|report|search)/i;
+const HIDDEN_NAMES = /^\s*deed\b(?!\s*(restriction|right))|seller'?s?\s*disclosure|tax\s*clearance|title\s*(ins|policy|report|search)|\b(bill|invoice)\b/i;
 
 // The MLS documents marked Public, linked where the MLS keeps them. Returns null if the feed could not be read.
 async function documents(id) {
   try {
     const d = await spark(`/listings/${id}/documents`);
-    return (d.Results || [])
-      .filter((x) => x.Privacy === "Public" && /^https?:\/\//i.test(x.Uri || "") && !HIDDEN_DOCS.has(x.Id) && !HIDDEN_NAMES.test(x.Name || ""))
-      .map((x) => ({ id: x.Id, name: (x.Name || "").trim() || "Document", url: x.Uri }));
+    const all = (d.Results || []).filter((x) => x.Privacy === "Public" && /^https?:\/\//i.test(x.Uri || ""));
+    const shown = all.filter((x) => !HIDDEN_DOCS.has(x.Id) && !HIDDEN_NAMES.test(x.Name || ""));
+    return { more: shown.length < all.length, list: shown.map((x) => ({ id: x.Id, name: (x.Name || "").trim() || "Document", url: x.Uri })) };
   } catch (e) {
     console.error("documents", id, e.message);
     return null;
@@ -41,7 +41,8 @@ export default async (req) => {
       lng: f.Longitude ?? null,
       tours: (f.VirtualTours || []).map((t) => t.Uri).filter(Boolean),
       photos: (f.Photos || []).map((p) => ({ src: photoUrl(p, "large"), thumb: photoUrl(p, "card"), caption: p.Caption || "" })).filter((p) => p.src),
-      documents: await docs,
+      documents: (await docs)?.list ?? null,
+      documentsOnRequest: (await docs)?.more ?? false,
       disclaimer: sys.disclaimer,
       idxLogo: sys.logo,
     }, 200, 900);
