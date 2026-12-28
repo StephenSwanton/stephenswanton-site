@@ -496,7 +496,7 @@
         <div class="detail">
           <div>
             <div class="eyebrow">${esc(l.typeLabel || "")}${l.subdivision ? " · " + esc(l.subdivision) : ""}</div>
-            <h1>${esc(l.address)}</h1>${l.addressHidden ? `<p>The listing agent keeps this address off public websites. <a href="mailto:Stephen@ColdwellBankerVI.com?subject=${subject}">Ask Stephen</a>.</p>` : ""}
+            <h1>${esc(l.address)}</h1>${l.addressHidden ? `<p><a href="mailto:Stephen@ColdwellBankerVI.com?subject=${subject}">Ask Stephen for the address</a></p>` : ""}
             <div class="price">${money(l.price, l.rental)}</div>
             <div class="spec">${spec.map(([k, v]) => `<div>${esc(k)}<strong>${esc(v)}</strong></div>`).join("")}</div>
             ${l.remarks ? `<h2 style="font-size:1.3rem;color:var(--cb-blue);margin-bottom:8px">About this property</h2><p class="remarks">${esc(l.remarks)}</p>` : ""}
