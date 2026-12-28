@@ -451,7 +451,7 @@
 
   // Detail page
   // Plain-English notes, only for file names that leave no doubt about what the file is.
-  const DOC_NOTES = [[/\btopo/i, "Shows the land's elevation"], [/map\s*geo/i, "Parcel map"], [/\bflood\b/i, "Flood zone map"], [/as[\s-]?built/i, "Shows what was built and where it sits on the lot"]];
+  const DOC_NOTES = [[/\btopo/i, "Shows the land's elevation"], [/map\s*geo/i, "Parcel map"], [/\bflood\b/i, "Shows the flood zone"], [/\bccr\b|\bccr'?s\b|\bc\s*&\s*r'?s\b/i, "Covenants and restrictions"], [/as[\s-]?built/i, "Shows what was built and where it sits on the lot"]];
   function documentsHTML(l) {
     if (!Array.isArray(l.documents)) return "";
     const ask = `mailto:Stephen@ColdwellBankerVI.com?subject=${encodeURIComponent(`Documents: ${l.address} (MLS ${l.mls})`)}`;
@@ -461,7 +461,7 @@
       return `<section class="docs none"><h2>Documents</h2><p>None are posted for this listing. Looking for ${want}? <a href="${esc(ask)}">Ask Stephen</a> and he'll find out what's available.</p></section>`;
     }
     return `<section class="docs"><h2>Documents</h2>
-      <ul>${l.documents.map((d) => { const note = (DOC_NOTES.find(([re]) => re.test(d.name)) || [])[1]; return `<li><a href="${esc(d.url)}" target="_blank" rel="noopener" data-doc="${esc(d.name)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15.5 6.5v11H5zM11.5 2.5v4h4M7.5 10.5h5.5M7.5 13.5h5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span>${esc(d.name)}${note ? `<small>${note}</small>` : ""}</span><span class="vh">(opens in a new tab)</span></a></li>`; }).join("")}</ul>
+      <ul>${l.documents.map((d) => { const note = (DOC_NOTES.find(([re]) => re.test(d.name)) || [])[1]; return `<li><a href="${esc(d.url)}" target="_blank" rel="noopener" data-doc="${esc(d.name)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15.5 6.5v11H5zM11.5 2.5v4h4M7.5 10.5h5.5M7.5 13.5h5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>${esc(d.name)}</b>${note ? `<small>${note}</small>` : ""}</span><span class="vh">(opens in a new tab)</span></a></li>`; }).join("")}</ul>
       <p>Not sure what these mean for you? <a href="${esc(ask)}">Ask Stephen</a>.</p>
       <p class="fine">Provided by the listing office. Confirm that surveys, flood zones and rules are current before relying on them.</p></section>`;
   }

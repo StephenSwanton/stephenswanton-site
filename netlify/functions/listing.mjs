@@ -3,13 +3,15 @@ import { regionOf } from "../lib/filters.mjs";
 
 // Listing documents to keep off the site even though the listing agent marked them Public. Add the document's Id here.
 const HIDDEN_DOCS = new Set([]);
+// Ownership and Seller paperwork stays off the site; Buyers ask Stephen for it. Deed restrictions and deeded rights still show.
+const HIDDEN_NAMES = /^\s*deed\b(?!\s*(restriction|right))|seller'?s?\s*disclosure|tax\s*clearance|title\s*(ins|policy|report|search)/i;
 
 // The MLS documents marked Public, linked where the MLS keeps them. Returns null if the feed could not be read.
 async function documents(id) {
   try {
     const d = await spark(`/listings/${id}/documents`);
     return (d.Results || [])
-      .filter((x) => x.Privacy === "Public" && /^https?:\/\//i.test(x.Uri || "") && !HIDDEN_DOCS.has(x.Id))
+      .filter((x) => x.Privacy === "Public" && /^https?:\/\//i.test(x.Uri || "") && !HIDDEN_DOCS.has(x.Id) && !HIDDEN_NAMES.test(x.Name || ""))
       .map((x) => ({ id: x.Id, name: (x.Name || "").trim() || "Document", url: x.Uri }));
   } catch (e) {
     console.error("documents", id, e.message);
