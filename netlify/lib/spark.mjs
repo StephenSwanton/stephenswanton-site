@@ -114,7 +114,9 @@ export function card(r, mine = new Set()) {
   return {
     key: r.Id,
     mls: f.ListingId,
-    address: f.UnparsedAddress,
+    // Some listing agents keep the address off public sites; the feed then masks it.
+    address: f.UnparsedAddress || "Address available on request",
+    addressHidden: !f.UnparsedAddress,
     subdivision: f.SubdivisionName || "",
     price: f.ListPrice,
     status: f.MlsStatus,

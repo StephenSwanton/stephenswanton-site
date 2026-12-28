@@ -61,7 +61,7 @@
       if (hi) p.set("max", hi);
     }
     if (l.beds >= 2 && ["A1", "B1"].includes(l.type) || l.rental && l.beds >= 2) p.set("beds", Math.min(5, l.beds - 1));
-    p.set("like", l.address || "");
+    p.set("like", l.addressHidden ? "" : l.address || "");
     const what = l.rental ? "long-term rentals" : TYPE_LABEL[l.type] || "listings";
     return { url: "/listings?" + p + (l.rental ? "#rentals" : ""), text: `New ${what}${l.area ? " in the " + AREA_LABEL[l.area] : " on St. Croix"} in a similar price range, emailed to you when they come on the market.` };
   }
@@ -454,7 +454,7 @@
   const DOC_NOTES = [[/\btopo/i, "Shows the land's elevation"], [/map\s*geo/i, "Parcel map"], [/\bflood\b/i, "Shows the flood zone"], [/\bccr\b|\bccr'?s\b|\bc\s*&\s*r'?s\b/i, "Covenants and restrictions"], [/as[\s-]?built/i, "Shows what was built and where it sits on the lot"]];
   function documentsHTML(l) {
     if (!Array.isArray(l.documents)) return "";
-    const ask = `mailto:Stephen@ColdwellBankerVI.com?subject=${encodeURIComponent(`Documents: ${l.address} (MLS ${l.mls})`)}`;
+    const ask = `mailto:Stephen@ColdwellBankerVI.com?subject=${encodeURIComponent(l.addressHidden ? `Documents: MLS ${l.mls}` : `Documents: ${l.address} (MLS ${l.mls})`)}`;
     if (!l.documents.length) {
       if (l.rental) return "";
       const want = { B1: "the condo bylaws or rules", C1: "a survey or the covenants" }[l.type] || "a survey or floor plan";
@@ -471,7 +471,7 @@
     const id = new URLSearchParams(location.search).get("id");
     try {
       const l = await get("/api/listing?id=" + encodeURIComponent(id || ""));
-      document.title = `${l.address} | Stephen Swanton, St. Croix Real Estate`;
+      document.title = `${l.addressHidden ? "MLS " + l.mls : l.address} | Stephen Swanton, St. Croix Real Estate`;
       const pending = /pending/i.test(l.status || "");
       const spec = [
         ["Price", money(l.price, l.rental)], ["Bedrooms", l.beds], ["Bathrooms", l.baths && +l.baths],
@@ -479,7 +479,7 @@
         ["Type", l.typeLabel], ["Pets considered", l.rental && l.pets != null && (l.pets ? "Yes" + (l.petTypes ? ` (${l.petTypes})` : "") : "No")],
         ["Year built", l.yearBuilt], ["Status", l.status], ["MLS #", l.mls],
       ].filter(([, v]) => v);
-      const subject = encodeURIComponent(`Inquiry: ${l.address} (MLS ${l.mls})`);
+      const subject = encodeURIComponent(l.addressHidden ? `Inquiry: MLS ${l.mls}` : `Inquiry: ${l.address} (MLS ${l.mls})`);
       const like = likeThis(l);
       // Stephen's own listings play their YouTube video in the gallery. Other brokers' listings keep the plain link.
       const ytId = (u) => (/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/.exec(u) || [])[1];
@@ -496,7 +496,7 @@
         <div class="detail">
           <div>
             <div class="eyebrow">${esc(l.typeLabel || "")}${l.subdivision ? " · " + esc(l.subdivision) : ""}</div>
-            <h1>${esc(l.address)}</h1>
+            <h1>${esc(l.address)}</h1>${l.addressHidden ? `<p><a href="mailto:Stephen@ColdwellBankerVI.com?subject=${subject}">Ask Stephen for the address</a></p>` : ""}
             <div class="price">${money(l.price, l.rental)}</div>
             <div class="spec">${spec.map(([k, v]) => `<div>${esc(k)}<strong>${esc(v)}</strong></div>`).join("")}</div>
             ${l.remarks ? `<h2 style="font-size:1.3rem;color:var(--cb-blue);margin-bottom:8px">About this property</h2><p class="remarks">${esc(l.remarks)}</p>` : ""}
